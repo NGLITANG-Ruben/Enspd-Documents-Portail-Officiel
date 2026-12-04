@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "comptes",
 ]
 
 MIDDLEWARE = [
@@ -127,3 +128,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+AUTH_USER_MODEL = "comptes.Utilisateur"
+MEDIA_ROOT = BASE_DIR / "fichiers_prives"
