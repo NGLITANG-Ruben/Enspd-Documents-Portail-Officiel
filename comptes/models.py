@@ -30,6 +30,7 @@ class Utilisateur(AbstractUser):
         max_length=20, choices=StatutCompte.choices, default=StatutCompte.EN_ATTENTE
     )
     niveau_promotion = models.CharField(max_length=50, blank=True)
+    email_verifie = models.BooleanField(default=False)
     preuve_inscription = models.FileField(upload_to="preuves/", blank=True)
     methode_validation = models.CharField(
         max_length=20, choices=MethodeValidation.choices, blank=True
@@ -37,11 +38,26 @@ class Utilisateur(AbstractUser):
     score_correspondance = models.FloatField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
-        # Un super utilisateur Django est toujours un super admin validé.
         if self.is_superuser:
             self.role = self.Role.SUPER_ADMIN
+        if self.role != self.Role.ETUDIANT:
             self.statut_compte = self.StatutCompte.VALIDE
         super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.get_full_name() or self.username} ({self.get_role_display()})"
+
+class CodeOTP(models.Model):
+    """Code à usage unique, stocké haché, valable quelques minutes."""
+
+    utilisateur = models.ForeignKey(
+        Utilisateur, on_delete=models.CASCADE, related_name="codes_otp"
+    )
+    code_hache = models.CharField(max_length=255)
+    date_creation = models.DateTimeField(auto_now_add=True)
+    expiration = models.DateTimeField()
+    utilise = models.BooleanField(default=False)
+    tentatives = models.PositiveSmallIntegerField(default=0)
+
+    def __str__(self):
+        return f"OTP de {self.utilisateur} ({self.date_creation:%d/%m/%Y %H:%M})"
