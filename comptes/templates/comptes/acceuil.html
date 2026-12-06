@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h1 class="h3">Vos documents officiels, sans file d'attente</h1>
+  <p class="text-secondary">
+    Demandez vos relevés de notes, certificats et diplômes à distance,
+    suivez leur avancement et ne vous déplacez que lorsqu'ils sont prêts.
+  </p>
+  <a class="btn btn-dark" href="{% url 'inscription' %}">Créer un compte</a>
+  <a class="btn btn-outline-secondary" href="{% url 'connexion' %}">Se connecter</a>
+{% endblock %}
