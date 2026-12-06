@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h1 class="h4">Bonjour {{ user.first_name|default:user.username }}</h1>
+  <p class="text-secondary">Rôle : {{ user.get_role_display }}</p>
+  {% if user.statut_compte == "en_attente" %}
+    <div class="alert alert-warning">
+      Votre compte est en attente de validation. Vous pourrez faire des demandes dès qu'il sera validé.
+    </div>
+  {% elif user.statut_compte == "valide" %}
+    <div class="alert alert-success">Votre compte est validé.</div>
+  {% endif %}
+{% endblock %}

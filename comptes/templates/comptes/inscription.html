@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h1 class="h4 mb-3">Créer un compte</h1>
+  <p class="text-secondary small">
+    Réservé aux étudiants et anciens étudiants de l'ENSPD. Votre matricule et votre preuve
+    d'inscription seront contrôlés avant l'activation complète du compte.
+  </p>
+  <form method="post" enctype="multipart/form-data" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Créer mon compte</button>
+  </form>
+{% endblock %}

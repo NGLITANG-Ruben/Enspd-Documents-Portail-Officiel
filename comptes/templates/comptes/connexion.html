@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h1 class="h4 mb-3">Connexion</h1>
+  <form method="post" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Continuer</button>
+  </form>
+  <p class="small mt-3">Pas encore de compte ? <a href="{% url 'inscription' %}">Inscrivez-vous</a>.</p>
+{% endblock %}

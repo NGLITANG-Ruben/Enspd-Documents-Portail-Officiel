@@ -72,6 +72,7 @@ erDiagram
     string methode_validation
     float score_correspondance
     date date_inscription
+    boolean email_verifie
   }
   TYPE_DOCUMENT {
     int id PK
@@ -138,6 +139,7 @@ erDiagram
     string code_hache
     datetime expiration
     boolean utilise
+    int tentatives
   }
   REFERENCE_ETUDIANT {
     int id PK
