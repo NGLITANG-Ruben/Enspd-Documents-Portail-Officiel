@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Mes demandes{% endblock %}
+{% block largeur %}900px{% endblock %}
+{% block contenu %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Mes demandes</h1>
+    <a class="btn btn-dark" href="{% url 'nouvelle_demande' %}">Nouvelle demande</a>
+  </div>
+  {% if demandes %}
+    <div class="table-responsive">
+      <table class="table align-middle bg-white">
+        <thead>
+          <tr><th>N° de suivi</th><th>Document</th><th>Statut</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for d in demandes %}
+            <tr>
+              <td>{{ d.numero_suivi }}</td>
+              <td>
+                {{ d.type_document.nom }}
+                <div class="small text-secondary">{{ d.get_periode_display }}, {{ d.annee_academique }}</div>
+              </td>
+              <td><span class="badge text-bg-{{ d.classe_badge }}">{{ d.get_statut_display }}</span></td>
+              <td>{{ d.date_creation|date:"d/m/Y" }}</td>
+              <td><a href="{% url 'demande_detail' d.pk %}">Voir le détail</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-secondary">
+      Vous n'avez encore fait aucune demande. Consultez le
+      <a href="{% url 'catalogue' %}">catalogue</a>, puis lancez votre première demande.
+    </p>
+  {% endif %}
+{% endblock %}
