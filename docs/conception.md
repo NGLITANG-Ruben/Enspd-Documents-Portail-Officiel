@@ -193,6 +193,9 @@ Règles :
 - Chaque transition crée une ligne dans `HISTORIQUE_STATUT` et envoie un e-mail à l'étudiant.
 - Les statuts Annulée, Rejetée et Retirée sont définitifs. Un étudiant rejeté dépose une nouvelle demande.
 - Une demande sans changement de statut depuis 7 jours déclenche un e-mail d'information à l'étudiant et une étiquette « En retard » chez l'agent.
+- Les transitions autorisées sont définies à un seul endroit (`TRANSITIONS`, dans `demandes/services.py`). Tout changement de statut passe par `changer_statut`, qui enregistre l'historique et envoie l'e-mail après validation de la transaction.
+- Le code de retrait n'est affiché qu'au propriétaire de la demande. L'agent le saisit au guichet pour confirmer la remise.
+- Le statut n'est pas modifiable à la main dans l'administration.
 
 ## 5. Scénario : inscription et vérification automatique
 

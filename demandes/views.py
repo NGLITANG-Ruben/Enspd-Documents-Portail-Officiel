@@ -3,12 +3,14 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from comptes.decorateurs import etudiant_valide_requis
 
 from .droits import peut_consulter
-from .forms import DemandeForm
-from .models import Demande, PieceJointe
+from .forms import DemandeForm, RedepotForm
+from .models import Demande, PieceJointe, Statut
+from .services import TransitionInterdite, changer_statut, redeposer
 
 
 @etudiant_valide_requis
@@ -44,8 +46,49 @@ def detail(request, pk):
     return render(
         request,
         "demandes/detail.html",
-        {"demande": demande, "pieces": demande.pieces.all()},
+        {
+            "demande": demande,
+            "pieces": demande.pieces.all(),
+            "historique": demande.historique.all(),
+            "est_proprietaire": demande.etudiant_id == request.user.pk,
+        },
     )
+
+
+@require_POST
+@etudiant_valide_requis
+def annuler(request, pk):
+    demande = get_object_or_404(Demande, pk=pk, etudiant=request.user)
+    try:
+        changer_statut(demande, Statut.ANNULEE, request.user, "Annulation par l'étudiant.")
+    except TransitionInterdite:
+        messages.error(
+            request,
+            "Cette demande ne peut plus être annulée : elle a déjà été prise en charge. "
+            "Contactez le service concerné.",
+        )
+    else:
+        messages.success(request, f"Demande {demande.numero_suivi} annulée.")
+    return redirect("demande_detail", pk=demande.pk)
+
+
+@etudiant_valide_requis
+def redepot(request, pk):
+    demande = get_object_or_404(Demande, pk=pk, etudiant=request.user)
+    if demande.statut != Statut.PIECES_A_CORRIGER:
+        messages.error(request, "Cette demande n'attend aucune correction.")
+        return redirect("demande_detail", pk=demande.pk)
+    form = RedepotForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        redeposer(
+            demande,
+            request.user,
+            form.cleaned_data.get("quitus"),
+            form.cleaned_data.get("lettre"),
+        )
+        messages.success(request, "Pièces envoyées. Votre demande repasse en vérification.")
+        return redirect("demande_detail", pk=demande.pk)
+    return render(request, "demandes/redepot.html", {"form": form, "demande": demande})
 
 
 @login_required

@@ -10,6 +10,7 @@ from .models import (
     annees_academiques,
 )
 from .validateurs import valider_piece
+from .services import enregistrer_creation
 
 SELECT = {"class": "form-select"}
 
@@ -115,4 +116,31 @@ class DemandeForm(StyleBootstrapMixin, forms.Form):
                     fichier=fichier,
                     nom_original=fichier.name[:255],
                 )
+        enregistrer_creation(demande)
         return demande
+
+class RedepotForm(StyleBootstrapMixin, forms.Form):
+    quitus = forms.FileField(
+        label="Nouveau quitus ou reçu de paiement",
+        required=False,
+        help_text="PDF, JPG ou PNG, 5 Mo maximum.",
+    )
+    lettre = forms.FileField(
+        label="Nouvelle lettre ou dossier complémentaire",
+        required=False,
+        help_text="PDF, JPG ou PNG, 5 Mo maximum.",
+    )
+
+    def clean_quitus(self):
+        fichier = self.cleaned_data.get("quitus")
+        return valider_piece(fichier) if fichier else fichier
+
+    def clean_lettre(self):
+        fichier = self.cleaned_data.get("lettre")
+        return valider_piece(fichier) if fichier else fichier
+
+    def clean(self):
+        donnees = super().clean()
+        if not self.errors and not donnees.get("quitus") and not donnees.get("lettre"):
+            raise ValidationError("Déposez au moins un fichier.")
+        return donnees
