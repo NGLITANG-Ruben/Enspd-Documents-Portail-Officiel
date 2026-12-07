@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import BadRequest
 from django.db import IntegrityError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,6 +18,12 @@ from comptes.models import Utilisateur
 
 from .droits import demandes_visibles, peut_consulter
 from .models import DELAI_RELANCE_JOURS, STATUTS_ATTENTE_AGENT, Demande, PieceJointe, Statut
+
+from .droits import demandes_visibles, peut_consulter, peut_traiter
+from .forms import CodeRetraitForm, DemandeForm, RedepotForm
+from .services import (
+    ACTIONS_AGENT, TransitionInterdite, actions_disponibles, changer_statut, redeposer,
+)
 
 from .droits import peut_consulter
 from .forms import DemandeForm, RedepotForm
@@ -54,6 +61,8 @@ def detail(request, pk):
     )
     if not peut_consulter(request.user, demande):
         raise Http404
+    peut_agir = peut_traiter(request.user, demande)
+    actions = actions_disponibles(demande) if peut_agir else []
     return render(
         request,
         "demandes/detail.html",
@@ -62,6 +71,9 @@ def detail(request, pk):
             "pieces": demande.pieces.all(),
             "historique": demande.historique.all(),
             "est_proprietaire": demande.etudiant_id == request.user.pk,
+            "peut_agir": peut_agir,
+            "actions": actions,
+            "propose_lieu": any(a["nom"] == "mettre_a_disposition" for a in actions),
         },
     )
 
@@ -177,3 +189,61 @@ def liste_agent(request):
             "q": recherche,
         },
     )
+
+
+@require_POST
+@agent_requis
+def action(request, pk):
+    demande = get_object_or_404(demandes_visibles(request.user), pk=pk)
+    nom = request.POST.get("action", "")
+    if nom not in ACTIONS_AGENT:
+        raise BadRequest("Action inconnue.")
+    sources, cible, _, exige_commentaire = ACTIONS_AGENT[nom]
+    commentaire = request.POST.get("commentaire", "").strip()[:1000]
+    lieu = request.POST.get("lieu", "").strip()[:200]
+
+    if demande.statut not in sources:
+        messages.error(
+            request,
+            "Cette action n'est plus possible : la demande est "
+            f"« {Statut(demande.statut).label} ».",
+        )
+    elif exige_commentaire and not commentaire:
+        messages.error(request, "Un commentaire est obligatoire pour cette action.")
+    else:
+        try:
+            changer_statut(demande, cible, request.user, commentaire, lieu)
+        except TransitionInterdite as erreur:
+            messages.error(request, str(erreur))
+        else:
+            messages.success(request, f"Statut mis à jour : {Statut(cible).label}.")
+    return redirect("demande_detail", pk=demande.pk)
+
+
+@agent_requis
+def retrait(request):
+    """Remise au guichet : l'agent saisit le code, contrôle l'identité, puis confirme."""
+    form = CodeRetraitForm(request.POST or None)
+    demande = None
+    if request.method == "POST" and form.is_valid():
+        demande = (
+            demandes_visibles(request.user)
+            .select_related("type_document", "etudiant")
+            .filter(statut=Statut.PRETE_A_RETIRER, code_retrait=form.cleaned_data["code"])
+            .first()
+        )
+        if demande is None:
+            messages.error(
+                request, "Code inconnu, déjà utilisé ou demande d'un autre service."
+            )
+        elif "confirmer" in request.POST:
+            try:
+                changer_statut(
+                    demande, Statut.RETIREE, request.user, "Retrait confirmé au guichet."
+                )
+            except TransitionInterdite as erreur:
+                messages.error(request, str(erreur))
+            else:
+                messages.success(request, f"Remise enregistrée pour {demande.numero_suivi}.")
+                return redirect("agent_liste")
+    return render(request, "demandes/retrait.html", {"form": form, "demande": demande})
