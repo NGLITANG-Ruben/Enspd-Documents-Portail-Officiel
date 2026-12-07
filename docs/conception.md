@@ -105,6 +105,7 @@ erDiagram
     string categorie
     string fichier
     datetime date_depot
+    string nom_original
   }
   HISTORIQUE_STATUT {
     int id PK
@@ -158,6 +159,7 @@ Notes :
 - `date_relance` mémorise l'envoi de l'e-mail de retard, pour ne pas le renvoyer chaque jour.
 - Contrainte d'unicité à appliquer : une seule demande active par étudiant, type de document, année académique et période.
 - Les codes OTP sont stockés hachés, avec une expiration de 10 minutes.
+- Les périodes valent semestre_1, semestre_2, annee, fin_cycle ou sur_demande. Les pièces sont stockées sous un nom aléatoire, hors du dossier public.
 
 ## 4. Cycle de vie d'une demande
 
