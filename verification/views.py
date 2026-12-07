@@ -1,25 +1,19 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import BadRequest, PermissionDenied
+from django.core.exceptions import BadRequest
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from comptes.decorateurs import role_requis
 from comptes.models import Utilisateur
 
 from . import moteur
 
-ROLES_AUTORISES = (Utilisateur.Role.AGENT_SCOLARITE, Utilisateur.Role.SUPER_ADMIN)
+agent_scolarite_requis = role_requis(Utilisateur.Role.AGENT_SCOLARITE)
 
 
-def _controler_acces(request):
-    if request.user.role not in ROLES_AUTORISES:
-        raise PermissionDenied
-
-
-@login_required
+@agent_scolarite_requis
 def inscriptions_en_attente(request):
-    _controler_acces(request)
     comptes = Utilisateur.objects.filter(
         role=Utilisateur.Role.ETUDIANT,
         statut_compte=Utilisateur.StatutCompte.EN_ATTENTE,
@@ -35,10 +29,9 @@ def inscriptions_en_attente(request):
     return render(request, "verification/inscriptions.html", {"elements": elements})
 
 
-@login_required
 @require_POST
+@agent_scolarite_requis
 def decision_inscription(request, pk):
-    _controler_acces(request)
     compte = get_object_or_404(Utilisateur, pk=pk, role=Utilisateur.Role.ETUDIANT)
     action = request.POST.get("action")
     if action == "valider":
@@ -54,10 +47,9 @@ def decision_inscription(request, pk):
     return redirect("inscriptions_en_attente")
 
 
-@login_required
+@agent_scolarite_requis
 def preuve_inscription(request, pk):
     """Sert la preuve déposée : réservé aux agents, le dossier n'est jamais public."""
-    _controler_acces(request)
     compte = get_object_or_404(Utilisateur, pk=pk, role=Utilisateur.Role.ETUDIANT)
     if not compte.preuve_inscription:
         raise Http404
