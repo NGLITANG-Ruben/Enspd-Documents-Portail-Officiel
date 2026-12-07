@@ -9,6 +9,8 @@ from .forms import CodeForm, ConnexionForm, InscriptionForm
 from .models import Utilisateur
 from .outils import normaliser_matricule
 
+from verification.services import verifier_inscription
+
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 
 
@@ -79,10 +81,18 @@ def saisie_code(request):
             if not utilisateur.email_verifie:
                 utilisateur.email_verifie = True
                 utilisateur.save(update_fields=["email_verifie"])
+                if utilisateur.role == Utilisateur.Role.ETUDIANT:
+                    resultat = verifier_inscription(utilisateur)
+                    if resultat.decision == "auto":
+                        messages.success(request, "Votre compte a été validé automatiquement.")
+                    else:
+                        messages.info(
+                            request,
+                            "Votre compte sera contrôlé par un agent de la scolarité.",
+                        )
             request.session.pop("otp_user_id", None)
             login(request, utilisateur, backend=BACKEND)
             return redirect("espace")
-        messages.error(request, message)
     return render(
         request, "comptes/saisie_code.html", {"form": form, "email": utilisateur.email}
     )
