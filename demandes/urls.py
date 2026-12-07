@@ -9,4 +9,5 @@ urlpatterns = [
     path("pieces/<int:pk>/", views.piece, name="piece_jointe"),
     path("<int:pk>/annuler/", views.annuler, name="annuler_demande"),
     path("<int:pk>/redeposer/", views.redepot, name="redepot_pieces"),
+    path("traitement/", views.liste_agent, name="agent_liste"),
 ]

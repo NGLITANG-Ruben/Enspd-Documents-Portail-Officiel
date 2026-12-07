@@ -20,4 +20,7 @@
   {% if user.role == "agent_scolarite" or user.role == "super_admin" %}
     <a class="btn btn-dark" href="{% url 'inscriptions_en_attente' %}">Inscriptions à valider</a>
   {% endif %}
+  {% if user.role == "agent_scolarite" or user.role == "agent_stages" or user.role == "super_admin" %}
+    <a class="btn btn-dark" href="{% url 'agent_liste' %}">Demandes à traiter</a>
+  {% endif %}
 {% endblock %}

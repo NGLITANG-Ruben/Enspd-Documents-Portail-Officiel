@@ -5,7 +5,18 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from datetime import timedelta
+
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.utils import timezone
+
 from comptes.decorateurs import etudiant_valide_requis
+from comptes.decorateurs import etudiant_valide_requis, role_requis
+from comptes.models import Utilisateur
+
+from .droits import demandes_visibles, peut_consulter
+from .models import DELAI_RELANCE_JOURS, STATUTS_ATTENTE_AGENT, Demande, PieceJointe, Statut
 
 from .droits import peut_consulter
 from .forms import DemandeForm, RedepotForm
@@ -103,3 +114,66 @@ def piece(request, pk):
         return FileResponse(piece.fichier.open("rb"), filename=piece.nom_original or None)
     except FileNotFoundError:
         raise Http404
+    
+
+agent_requis = role_requis(
+    Utilisateur.Role.AGENT_SCOLARITE, Utilisateur.Role.AGENT_STAGES
+)
+
+TAILLE_PAGE = 20
+
+
+@agent_requis
+def liste_agent(request):
+    visibles = (
+        demandes_visibles(request.user)
+        .avec_activite()
+        .select_related("type_document", "etudiant")
+    )
+    limite = timezone.now() - timedelta(days=DELAI_RELANCE_JOURS)
+
+    compteurs = {
+        "soumises": visibles.filter(statut=Statut.SOUMISE).count(),
+        "en_verification": visibles.filter(statut=Statut.EN_VERIFICATION).count(),
+        "a_signer": visibles.filter(statut=Statut.EN_ATTENTE_SIGNATURE).count(),
+        "en_retard": visibles.filter(
+            statut__in=STATUTS_ATTENTE_AGENT, derniere_activite__lte=limite
+        ).count(),
+    }
+
+    statut = request.GET.get("statut", "")
+    recherche = request.GET.get("q", "").strip()
+    demandes = visibles
+    if statut == "en_retard":
+        demandes = demandes.filter(
+            statut__in=STATUTS_ATTENTE_AGENT, derniere_activite__lte=limite
+        ).order_by("derniere_activite", "pk")
+    elif statut in Statut.values:
+        demandes = demandes.filter(statut=statut)
+    if recherche:
+        demandes = demandes.filter(
+            Q(numero_suivi__icontains=recherche)
+            | Q(etudiant__matricule__icontains=recherche)
+            | Q(etudiant__username__icontains=recherche)
+            | Q(etudiant__last_name__icontains=recherche)
+            | Q(etudiant__first_name__icontains=recherche)
+        )
+
+    page = Paginator(demandes, TAILLE_PAGE).get_page(request.GET.get("page"))
+    lignes = list(page.object_list)
+    for d in lignes:
+        d.en_retard = (
+            d.statut in STATUTS_ATTENTE_AGENT and d.derniere_activite <= limite
+        )
+    return render(
+        request,
+        "demandes/liste_agent.html",
+        {
+            "lignes": lignes,
+            "page": page,
+            "compteurs": compteurs,
+            "statuts": Statut.choices,
+            "statut": statut,
+            "q": recherche,
+        },
+    )
