@@ -125,3 +125,28 @@ class PieceJointe(models.Model):
 
     def __str__(self):
         return f"{self.get_categorie_display()} · {self.demande.numero_suivi}"
+
+
+class HistoriqueStatut(models.Model):
+    """Une ligne par changement de statut : qui, quand, pourquoi."""
+
+    demande = models.ForeignKey(Demande, on_delete=models.CASCADE, related_name="historique")
+    ancien_statut = models.CharField(max_length=30, choices=Statut.choices, blank=True)
+    nouveau_statut = models.CharField(max_length=30, choices=Statut.choices)
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    commentaire = models.TextField(blank=True)
+    date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["date", "pk"]
+        verbose_name = "historique de statut"
+        verbose_name_plural = "historiques de statuts"
+
+    def __str__(self):
+        return f"{self.demande.numero_suivi} : {self.ancien_statut or '-'} vers {self.nouveau_statut}"
