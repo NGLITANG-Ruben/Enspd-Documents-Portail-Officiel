@@ -153,3 +153,6 @@ import sys
 if "test" in sys.argv:
     # Mots de passe hachés rapidement pendant les tests seulement.
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
+SITE_URL = "http://127.0.0.1:8000"
