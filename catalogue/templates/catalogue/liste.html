@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Catalogue des documents{% endblock %}
+{% block largeur %}900px{% endblock %}
+{% block contenu %}
+  <h1 class="h4 mb-1">Catalogue des documents</h1>
+  <p class="text-secondary small mb-4">
+    Consultez ce que l'ENSPD délivre, les pièces à fournir et le délai moyen avant de vous déplacer.
+    Aucun frais n'est demandé pour le retrait ou la signature d'un document.
+  </p>
+  {% for d in documents %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div class="fw-medium">{{ d.nom }}</div>
+          <div>
+            {% if d.disponible %}
+              <span class="badge text-bg-success">Disponible</span>
+            {% else %}
+              <span class="badge text-bg-secondary">Indisponible</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="small text-secondary mb-2">
+          {{ d.get_service_display }} · {{ d.get_periodicite_display }} ·
+          délai moyen : {{ d.delai_jours }} jour{{ d.delai_jours|pluralize }}
+        </div>
+        <div class="small"><strong>Pièces à fournir :</strong> {{ d.pieces_requises }}</div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-secondary">Aucun document n'est enregistré pour le moment.</p>
+  {% endfor %}
+{% endblock %}
