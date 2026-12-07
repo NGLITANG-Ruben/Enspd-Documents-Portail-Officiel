@@ -168,10 +168,10 @@ class CreationEtDetailTests(TestCase):
             demande=d,
             nouveau_statut=Statut.SOUMISE,
             auteur=self.etudiant,
-            commentaire="Commentaire visible dans l'historique",
+            commentaire="Quitus illisible, merci de renvoyer",
         )
         self.assertContains(
-            self.detail(self.etudiant, d), "Commentaire visible dans l'historique"
+            self.detail(self.etudiant, d), "Quitus illisible, merci de renvoyer"
         )
 
     def test_boutons_selon_le_statut(self):
