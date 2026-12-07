@@ -10,7 +10,7 @@ from .models import (
     annees_academiques,
 )
 from .validateurs import valider_piece
-from .services import enregistrer_creation
+from .services import LONGUEUR_CODE, enregistrer_creation, normaliser_code
 
 SELECT = {"class": "form-select"}
 
@@ -144,3 +144,13 @@ class RedepotForm(StyleBootstrapMixin, forms.Form):
         if not self.errors and not donnees.get("quitus") and not donnees.get("lettre"):
             raise ValidationError("Déposez au moins un fichier.")
         return donnees
+
+
+class CodeRetraitForm(StyleBootstrapMixin, forms.Form):
+    code = forms.CharField(label="Code de retrait remis par l'étudiant", max_length=20)
+
+    def clean_code(self):
+        code = normaliser_code(self.cleaned_data["code"])
+        if len(code) != LONGUEUR_CODE:
+            raise ValidationError(f"Le code comporte {LONGUEUR_CODE} caractères.")
+        return code

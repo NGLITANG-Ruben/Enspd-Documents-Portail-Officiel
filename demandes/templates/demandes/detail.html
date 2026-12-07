@@ -77,4 +77,34 @@
       <a class="btn btn-outline-secondary btn-sm" href="{% url 'mes_demandes' %}">Retour à mes demandes</a>
     </div>
   {% endif %}
+  {% if peut_agir %}
+    <div class="mt-3">
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'agent_liste' %}">Retour aux demandes à traiter</a>
+    </div>
+  {% endif %}
+
+  {% if actions %}
+    <form method="post" action="{% url 'agent_action' demande.pk %}" class="card card-body mt-4">
+      {% csrf_token %}
+      <h2 class="h6">Traitement</h2>
+      <div class="mb-2">
+        <label class="form-label small" for="commentaire">
+          Commentaire ou motif (obligatoire pour une correction ou un rejet)
+        </label>
+        <textarea class="form-control" id="commentaire" name="commentaire" rows="2" maxlength="1000"></textarea>
+      </div>
+      {% if propose_lieu %}
+        <div class="mb-2">
+          <label class="form-label small" for="lieu">Lieu de retrait (par défaut : le service)</label>
+          <input class="form-control" id="lieu" name="lieu" maxlength="200" placeholder="Porte 12">
+        </div>
+      {% endif %}
+      <div class="d-flex gap-2 flex-wrap">
+        {% for a in actions %}
+          <button class="btn btn-sm {% if a.nom == 'rejeter' %}btn-outline-danger{% else %}btn-dark{% endif %}"
+                  name="action" value="{{ a.nom }}">{{ a.libelle }}</button>
+        {% endfor %}
+      </div>
+    </form>
+  {% endif %}
 {% endblock %}

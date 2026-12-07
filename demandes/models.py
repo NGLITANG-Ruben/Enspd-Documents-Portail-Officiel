@@ -1,9 +1,11 @@
 import uuid
+from datetime import timedelta
 from pathlib import Path
 
 from django.conf import settings
 from django.db import models, transaction
-from django.db.models import Q
+from django.db.models import F, Max, Q
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from catalogue.models import TypeDocument
@@ -21,6 +23,14 @@ class Statut(models.TextChoices):
 
 
 STATUTS_FINAUX = (Statut.RETIREE, Statut.REJETEE, Statut.ANNULEE)
+
+# Statuts où la demande attend une action du personnel (pas de l'étudiant).
+STATUTS_ATTENTE_AGENT = (
+    Statut.SOUMISE,
+    Statut.EN_VERIFICATION,
+    Statut.EN_ATTENTE_SIGNATURE,
+)
+DELAI_RELANCE_JOURS = 7
 
 
 class Periode(models.TextChoices):
@@ -58,6 +68,27 @@ def annees_academiques(nombre=15, aujourdhui=None):
     return [f"{a}-{a + 1}" for a in range(debut, debut - nombre, -1)]
 
 
+class DemandeQuerySet(models.QuerySet):
+    def avec_activite(self):
+        """Ajoute `derniere_activite` : date du dernier changement de statut
+        (ou de création s'il n'y en a pas encore)."""
+        if "derniere_activite" in self.query.annotations:
+            return self
+        return self.annotate(
+            derniere_activite=Coalesce(
+                Max("historique__date"),
+                F("date_creation"),
+                output_field=models.DateTimeField(),
+            )
+        )
+
+    def en_retard(self, maintenant=None):
+        """Demandes en attente du personnel, sans changement depuis 7 jours."""
+        limite = (maintenant or timezone.now()) - timedelta(days=DELAI_RELANCE_JOURS)
+        return self.avec_activite().filter(
+            statut__in=STATUTS_ATTENTE_AGENT, derniere_activite__lte=limite
+        )
+
 class Demande(models.Model):
     numero_suivi = models.CharField(
         max_length=20, unique=True, null=True, blank=True, editable=False
@@ -78,6 +109,8 @@ class Demande(models.Model):
     date_relance = models.DateTimeField(null=True, blank=True)
     date_creation = models.DateTimeField(auto_now_add=True)
     date_modification = models.DateTimeField(auto_now=True)
+
+    objects = DemandeQuerySet.as_manager()
 
     class Meta:
         ordering = ["-date_creation"]

@@ -196,6 +196,10 @@ Règles :
 - Les transitions autorisées sont définies à un seul endroit (`TRANSITIONS`, dans `demandes/services.py`). Tout changement de statut passe par `changer_statut`, qui enregistre l'historique et envoie l'e-mail après validation de la transaction.
 - Le code de retrait n'est affiché qu'au propriétaire de la demande. L'agent le saisit au guichet pour confirmer la remise.
 - Le statut n'est pas modifiable à la main dans l'administration.
+- Une demande est « en retard » quand elle attend le personnel (Soumise, En vérification, En attente de signature) sans changement de statut depuis 7 jours. Le tableau de bord de l'agent la signale d'une étiquette.
+- Chaque agent ne voit que les demandes du service qui traite le type de document (scolarité ou stages). Le super admin voit tout. Les autres rôles n'ont aucun accès aux demandes.
+- Le retrait au guichet se fait en saisissant le code de retrait. Le code est unique, de 8 caractères sans lettres ambiguës, et ne sert qu'une fois.
+
 
 ## 5. Scénario : inscription et vérification automatique
 
