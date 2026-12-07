@@ -145,3 +145,10 @@ MESSAGE_TAGS = {messages.ERROR: "danger"}
 # EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = "ENSPD Documents <no-reply@enspd.local>"
 OTP_CANAL = "email"
+
+
+import sys
+
+if "test" in sys.argv:
+    # Mots de passe hachés rapidement pendant les tests seulement.
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
