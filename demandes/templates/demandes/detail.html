@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titre %}Demande {{ demande.numero_suivi }}{% endblock %}
+{% block contenu %}
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="h4 mb-1">{{ demande.type_document.nom }}</h1>
+      <div class="text-secondary small">N° {{ demande.numero_suivi }}</div>
+    </div>
+    <span class="badge text-bg-{{ demande.classe_badge }}">{{ demande.get_statut_display }}</span>
+  </div>
+  <dl class="row small">
+    <dt class="col-sm-4">Demandeur</dt>
+    <dd class="col-sm-8">{{ demande.etudiant.get_full_name|default:demande.etudiant.username }} ({{ demande.etudiant.matricule|default:"" }})</dd>
+    <dt class="col-sm-4">Période</dt>
+    <dd class="col-sm-8">{{ demande.get_periode_display }}, {{ demande.annee_academique }}</dd>
+    <dt class="col-sm-4">Service</dt>
+    <dd class="col-sm-8">{{ demande.type_document.get_service_display }}</dd>
+    <dt class="col-sm-4">Délai moyen</dt>
+    <dd class="col-sm-8">{{ demande.type_document.delai_jours }} jour{{ demande.type_document.delai_jours|pluralize }}</dd>
+    <dt class="col-sm-4">Demande faite le</dt>
+    <dd class="col-sm-8">{{ demande.date_creation|date:"d/m/Y à H:i" }}</dd>
+    <dt class="col-sm-4">Motif</dt>
+    <dd class="col-sm-8">{{ demande.motif|default:"Non précisé" }}</dd>
+    {% if demande.motif_rejet %}
+      <dt class="col-sm-4">Motif du rejet</dt>
+      <dd class="col-sm-8">{{ demande.motif_rejet }}</dd>
+    {% endif %}
+  </dl>
+  <h2 class="h6">Pièces déposées</h2>
+  <ul class="small">
+    {% for p in pieces %}
+      <li>
+        {{ p.get_categorie_display }} :
+        <a href="{% url 'piece_jointe' p.pk %}" target="_blank" rel="noopener">{{ p.nom_original|default:"Voir le fichier" }}</a>
+      </li>
+    {% empty %}
+      <li class="text-secondary">Aucune pièce.</li>
+    {% endfor %}
+  </ul>
+  {% if user.role == "etudiant" %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'mes_demandes' %}">Retour à mes demandes</a>
+  {% endif %}
+{% endblock %}

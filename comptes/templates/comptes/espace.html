@@ -13,6 +13,10 @@
   {% elif user.statut_compte == "valide" %}
     <div class="alert alert-success">Votre compte est validé.</div>
   {% endif %}
+  {% if user.role == "etudiant" and user.statut_compte == "valide" %}
+    <a class="btn btn-dark" href="{% url 'nouvelle_demande' %}">Nouvelle demande</a>
+    <a class="btn btn-outline-secondary" href="{% url 'mes_demandes' %}">Mes demandes</a>
+  {% endif %}
   {% if user.role == "agent_scolarite" or user.role == "super_admin" %}
     <a class="btn btn-dark" href="{% url 'inscriptions_en_attente' %}">Inscriptions à valider</a>
   {% endif %}

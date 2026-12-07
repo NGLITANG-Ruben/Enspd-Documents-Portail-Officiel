@@ -17,6 +17,9 @@
       <a class="navbar-brand fw-medium" href="{% url 'accueil' %}">ENSPD · Documents officiels</a>
       <div class="d-flex align-items-center gap-2">
         {% if user.is_authenticated %}
+          {% if user.role == "etudiant" and user.statut_compte == "valide" %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'mes_demandes' %}">Mes demandes</a>
+          {% endif %}
           <a class="btn btn-sm btn-outline-secondary" href="{% url 'catalogue' %}">Catalogue</a>
           <span class="small text-secondary">{{ user.get_full_name|default:user.username }}</span>
           <form method="post" action="{% url 'deconnexion' %}">

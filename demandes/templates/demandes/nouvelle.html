@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle demande{% endblock %}
+{% block contenu %}
+  <h1 class="h4 mb-3">Nouvelle demande</h1>
+  <p class="text-secondary small">
+    Une demande par document et par période. Aucun frais n'est demandé : vous retirerez
+    le document au guichet avec le code que vous recevrez.
+  </p>
+  <form method="post" enctype="multipart/form-data" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Envoyer la demande</button>
+    <a class="btn btn-link" href="{% url 'mes_demandes' %}">Annuler</a>
+  </form>
+{% endblock %}
