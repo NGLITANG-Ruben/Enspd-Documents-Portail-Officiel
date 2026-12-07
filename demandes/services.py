@@ -1,3 +1,4 @@
+import re
 import secrets
 
 from django.db import transaction
@@ -22,13 +23,60 @@ TRANSITIONS = {
     Statut.PRETE_A_RETIRER: (Statut.RETIREE,),
 }
 
+# Boutons de l'agent : nom -> (statuts de départ, statut visé, libellé, commentaire exigé).
+# L'annulation et le redépôt appartiennent à l'étudiant et n'y figurent pas.
+ACTIONS_AGENT = {
+    "prendre_en_charge": (
+        (Statut.SOUMISE,), Statut.EN_VERIFICATION, "Prendre en charge", False,
+    ),
+    "demander_correction": (
+        (Statut.EN_VERIFICATION,), Statut.PIECES_A_CORRIGER,
+        "Demander une correction", True,
+    ),
+    "valider_pieces": (
+        (Statut.EN_VERIFICATION,), Statut.EN_ATTENTE_SIGNATURE,
+        "Valider les pièces", False,
+    ),
+    "mettre_a_disposition": (
+        (Statut.EN_ATTENTE_SIGNATURE,), Statut.PRETE_A_RETIRER,
+        "Document signé : mettre à disposition", False,
+    ),
+    "rejeter": (
+        (Statut.EN_VERIFICATION, Statut.EN_ATTENTE_SIGNATURE), Statut.REJETEE,
+        "Rejeter", True,
+    ),
+}
+
 
 class TransitionInterdite(Exception):
     """Changement de statut impossible ou incomplet."""
 
 
+def actions_disponibles(demande):
+    """Les boutons que l'agent peut afficher pour le statut actuel de la demande."""
+    cibles = TRANSITIONS.get(Statut(demande.statut), ())
+    return [
+        {"nom": nom, "libelle": libelle, "exige_commentaire": exige}
+        for nom, (sources, cible, libelle, exige) in ACTIONS_AGENT.items()
+        if demande.statut in sources and cible in cibles
+    ]
+
+
 def generer_code():
     return "".join(secrets.choice(ALPHABET_CODE) for _ in range(LONGUEUR_CODE))
+
+
+def generer_code_unique():
+    """Un code jamais attribué à une autre demande."""
+    while True:
+        code = generer_code()
+        if not Demande.objects.filter(code_retrait=code).exists():
+            return code
+
+
+def normaliser_code(valeur):
+    """Majuscules, sans espaces ni tirets : 'abcd-2345' devient 'ABCD2345'."""
+    return re.sub(r"[^A-Za-z0-9]", "", valeur or "").upper()
 
 
 def enregistrer_creation(demande):
@@ -66,7 +114,7 @@ def changer_statut(demande, nouveau_statut, auteur, commentaire="", lieu=""):
         demande.motif_rejet = commentaire
     if nouveau == Statut.PRETE_A_RETIRER:
         if not demande.code_retrait:
-            demande.code_retrait = generer_code()
+            demande.code_retrait = generer_code_unique()
         demande.lieu_retrait = (
             lieu
             or demande.lieu_retrait
