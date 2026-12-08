@@ -141,6 +141,7 @@ def liste_agent(request):
         demandes_visibles(request.user)
         .avec_activite()
         .select_related("type_document", "etudiant")
+        .order_by("-date_creation", "-pk")
     )
     limite = timezone.now() - timedelta(days=DELAI_RELANCE_JOURS)
 

@@ -2,6 +2,10 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+import warnings
+
+from django.core.paginator import UnorderedObjectListWarning
+
 from comptes.models import Utilisateur
 
 from .models import Demande, HistoriqueStatut, Periode, Statut
@@ -122,6 +126,18 @@ class TableauTests(TestCase):
         self.assertEqual(len(premiere.context["lignes"]), 20)
         self.assertEqual(len(self.reponse(page=2).context["lignes"]), 5)
         self.assertContains(premiere, "Suivante")
+
+    def test_les_plus_recentes_d_abord(self):
+        ancienne = self.creer()
+        recente = self.creer()
+        ordre = [d.numero_suivi for d in self.reponse().context["lignes"]]
+        self.assertEqual(ordre, [recente.numero_suivi, ancienne.numero_suivi])
+
+    def test_pagination_sans_avertissement_d_ordre(self):
+        self.creer()
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", UnorderedObjectListWarning)
+            self.assertEqual(self.reponse().status_code, 200)
 
 class ActionsTests(TestCase):
     def setUp(self):
