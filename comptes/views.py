@@ -111,10 +111,10 @@ def saisie_code(request):
             request.session.pop("otp_user_id", None)
             login(request, utilisateur, backend=BACKEND)
             return redirect("espace")
+        messages.error(request, message)
     return render(
         request, "comptes/saisie_code.html", {"form": form, "email": utilisateur.email}
     )
-
 
 @require_POST
 def renvoi_code(request):
