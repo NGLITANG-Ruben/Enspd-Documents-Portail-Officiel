@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titre %}Statistiques{% endblock %}
+{% block largeur %}1000px{% endblock %}
+{% block contenu %}
+  <h1 class="h4 mb-3">Statistiques</h1>
+
+  <div class="row g-2 mb-2">
+    <div class="col-6 col-md-3"><div class="card card-body py-2">
+      <div class="small text-secondary">Demandes au total</div><div class="fs-4">{{ s.total }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card card-body py-2">
+      <div class="small text-secondary">En cours</div><div class="fs-4">{{ s.en_cours }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card card-body py-2">
+      <div class="small text-secondary">En retard</div><div class="fs-4 text-warning">{{ s.en_retard }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card card-body py-2">
+      <div class="small text-secondary">Reçues sur 30 jours</div><div class="fs-4">{{ s.derniers_30_jours }}</div></div></div>
+  </div>
+  <div class="row g-2 mb-4">
+    <div class="col-6 col-md-3"><div class="card card-body py-2">
+      <div class="small text-secondary">Comptes à valider</div><div class="fs-4">{{ s.comptes_a_valider }}</div></div></div>
+    <div class="col-12 col-md-6"><div class="card card-body py-2">
+      <div class="small text-secondary">Délai moyen jusqu'à la mise à disposition</div>
+      <div class="fs-4">
+        {% if s.delai_moyen_jours is None %}<span class="fs-6 text-secondary">Pas encore de données</span>
+        {% else %}{{ s.delai_moyen_jours }} jours{% endif %}
+      </div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <h2 class="h6">Par statut</h2>
+      <table class="table table-sm bg-white">
+        <tbody>
+          {% for ligne in s.statuts %}
+            <tr><td>{{ ligne.libelle }}</td><td class="text-end">{{ ligne.nombre }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-6">
+      <h2 class="h6">Par service</h2>
+      <table class="table table-sm bg-white">
+        <thead><tr><th>Service</th><th class="text-end">Total</th><th class="text-end">En cours</th><th class="text-end">En retard</th></tr></thead>
+        <tbody>
+          {% for ligne in s.services %}
+            <tr><td>{{ ligne.libelle }}</td><td class="text-end">{{ ligne.total }}</td><td class="text-end">{{ ligne.en_cours }}</td><td class="text-end">{{ ligne.en_retard }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 class="h6 mt-3">Par document</h2>
+  <table class="table table-sm bg-white">
+    <tbody>
+      {% for ligne in s.documents %}
+        <tr><td>{{ ligne.nom }}</td><td class="text-end">{{ ligne.nombre }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

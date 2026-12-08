@@ -12,7 +12,7 @@ urlpatterns = [
     path("traitement/", views.liste_agent, name="agent_liste"),
     path("traitement/retrait/", views.retrait, name="agent_retrait"),
     path("<int:pk>/action/", views.action, name="agent_action"),
-
+    path("statistiques/", views.statistiques, name="statistiques"),
 
 
 ]

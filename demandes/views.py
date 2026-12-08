@@ -29,7 +29,7 @@ from .droits import peut_consulter
 from .forms import DemandeForm, RedepotForm
 from .models import Demande, PieceJointe, Statut
 from .services import TransitionInterdite, changer_statut, redeposer
-
+from .statistiques import calculer as calculer_statistiques
 
 @etudiant_valide_requis
 def mes_demandes(request):
@@ -251,3 +251,10 @@ def retrait(request):
                 messages.success(request, f"Remise enregistrée pour {demande.numero_suivi}.")
                 return redirect("agent_liste")
     return render(request, "demandes/retrait.html", {"form": form, "demande": demande})
+
+super_admin_requis = role_requis()  # le super admin passe toujours : aucun autre rôle n'est listé
+
+
+@super_admin_requis
+def statistiques(request):
+    return render(request, "demandes/statistiques.html", {"s": calculer_statistiques()})
