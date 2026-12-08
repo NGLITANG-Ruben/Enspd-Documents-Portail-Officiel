@@ -78,3 +78,37 @@ def notifier(demande, commentaire=""):
         )
     except Exception:
         logger.exception("Échec de l'envoi de la notification pour %s", demande.numero_suivi)
+
+def construire_retard(demande, jours):
+    """Sujet et corps de l'e-mail envoyé quand une demande n'avance plus."""
+    etudiant = demande.etudiant
+    service = demande.type_document.get_service_display().lower()
+    corps = (
+        f"Bonjour {etudiant.first_name or etudiant.username},\n\n"
+        f"Demande {demande.numero_suivi} : {demande.type_document.nom} "
+        f"({demande.get_periode_display()}, {demande.annee_academique}).\n\n"
+        f"Votre demande n'a pas évolué depuis {jours} jours. "
+        f"Elle a été signalée au service {service} comme étant en retard.\n"
+        "Vous n'avez rien à faire : vous serez prévenu(e) dès qu'elle avancera. "
+        "Si le document est urgent, présentez-vous au service avec votre numéro de suivi.\n\n"
+        f"Suivre la demande : {settings.SITE_URL}/demandes/{demande.pk}/\n\n"
+        "ENSPD · Documents officiels"
+    )
+    sujet = f"[ENSPD] Votre demande attend toujours une réponse · {demande.numero_suivi}"
+    return sujet, corps
+
+
+def notifier_retard(demande, jours):
+    """Envoie l'e-mail de retard. Retourne True si l'envoi a réussi, False sinon."""
+    try:
+        sujet, corps = construire_retard(demande, jours)
+        send_mail(
+            subject=sujet,
+            message=corps,
+            from_email=None,
+            recipient_list=[demande.etudiant.email],
+        )
+    except Exception:
+        logger.exception("Échec de l'envoi de la relance pour %s", demande.numero_suivi)
+        return False
+    return True
