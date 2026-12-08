@@ -287,6 +287,13 @@ Pièces demandées : quitus et reçus de paiement (copie certifiée par l'ENSPD)
 - Le bandeau du tableau de bord de l'étudiant affiche l'annonce épinglée, sinon la plus récente.
 - Pas de commentaires (évolution future).
 
+## Relance et statistiques
+
+- La commande `python manage.py envoyer_relances` prévient par e-mail l'étudiant dont la demande attend le personnel (Soumise, En vérification, En attente de signature) sans changement de statut depuis 7 jours. L'option `--simulation` compte les relances sans rien envoyer.
+- Une seule relance est envoyée par période d'attente : `date_relance` mémorise l'envoi, et une nouvelle relance n'est possible qu'après un changement de statut suivi de 7 jours sans évolution. La relance est réservée en base avant l'envoi, ce qui évite les doublons si deux exécutions se chevauchent. Un envoi en échec est retenté à l'exécution suivante.
+- La relance ne modifie ni le statut ni l'historique : la demande reste signalée « En retard » chez l'agent.
+- Le super admin dispose d'une page de statistiques : demandes par statut, par service et par document, demandes en retard, reçues sur 30 jours, comptes à valider et délai moyen jusqu'à la mise à disposition.
+
 ## 8. Hors périmètre (évolutions futures)
 
 - Commentaires sur les annonces, avec modération.

@@ -24,4 +24,7 @@
     <a class="btn btn-dark" href="{% url 'agent_liste' %}">Demandes à traiter</a>
     <a class="btn btn-outline-secondary" href="{% url 'agent_retrait' %}">Retrait au guichet</a>
   {% endif %}
+  {% if user.role == "super_admin" %}
+    <a class="btn btn-outline-secondary" href="{% url 'statistiques' %}">Statistiques</a>
+  {% endif %}
 {% endblock %}
