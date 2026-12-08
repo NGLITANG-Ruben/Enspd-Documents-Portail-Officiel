@@ -2,6 +2,15 @@
 {% block titre %}Mes demandes{% endblock %}
 {% block largeur %}900px{% endblock %}
 {% block contenu %}
+  {% if bandeau %}
+    <div class="alert alert-info d-flex justify-content-between align-items-start gap-3" data-bandeau-annonce>
+      <span>
+        <strong>{{ bandeau.titre }}</strong>
+        <span class="small">· {{ bandeau.get_categorie_display }}{% if bandeau.lieu %} · {{ bandeau.lieu }}{% endif %}</span>
+      </span>
+      <a href="{% url 'annonce_detail' bandeau.pk %}">Lire</a>
+    </div>
+  {% endif %}
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h4 mb-0">Mes demandes</h1>
     <a class="btn btn-dark" href="{% url 'nouvelle_demande' %}">Nouvelle demande</a>

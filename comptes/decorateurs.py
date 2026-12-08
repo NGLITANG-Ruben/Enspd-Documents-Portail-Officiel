@@ -48,3 +48,21 @@ def etudiant_valide_requis(vue):
         return vue(request, *args, **kwargs)
 
     return enveloppe
+
+
+def compte_valide_requis(vue):
+    """Réserve une vue aux comptes validés, quel que soit le rôle."""
+
+    @wraps(vue)
+    def enveloppe(request, *args, **kwargs):
+        utilisateur = request.user
+        if not utilisateur.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if utilisateur.statut_compte != Utilisateur.StatutCompte.VALIDE:
+            messages.warning(
+                request, "Votre compte doit être validé avant d'accéder à cette page."
+            )
+            return redirect("espace")
+        return vue(request, *args, **kwargs)
+
+    return enveloppe

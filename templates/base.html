@@ -20,6 +20,9 @@
           {% if user.role == "etudiant" and user.statut_compte == "valide" %}
             <a class="btn btn-sm btn-outline-secondary" href="{% url 'mes_demandes' %}">Mes demandes</a>
           {% endif %}
+          {% if user.statut_compte == "valide" %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'annonces' %}">Annonces</a>
+          {% endif %}
           <a class="btn btn-sm btn-outline-secondary" href="{% url 'catalogue' %}">Catalogue</a>
           <span class="small text-secondary">{{ user.get_full_name|default:user.username }}</span>
           <form method="post" action="{% url 'deconnexion' %}">

@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "verification",
     "catalogue",
     "demandes",
+    "annonces",
 ]
 
 MIDDLEWARE = [
