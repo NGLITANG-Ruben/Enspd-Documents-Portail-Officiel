@@ -1,0 +1,54 @@
+<div class="card mb-3" id="annonce-{{ a.pk }}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+      <div class="d-flex gap-1 flex-wrap">
+        <span class="badge text-bg-secondary">{{ a.get_categorie_display }}</span>
+        {% if a.epinglee %}<span class="badge text-bg-warning">Épinglée</span>{% endif %}
+        {% if a.archivee %}<span class="badge text-bg-light border">Archivée</span>{% endif %}
+      </div>
+      <span class="small text-secondary">{{ a.date_publication|date:"d/m/Y" }}</span>
+    </div>
+    <h2 class="h6">
+      {% if en_liste %}
+        <a class="text-decoration-none" href="{% url 'annonce_detail' a.pk %}">{{ a.titre }}</a>
+      {% else %}
+        {{ a.titre }}
+      {% endif %}
+    </h2>
+    {% if a.service or a.lieu %}
+      <div class="small text-secondary mb-2">
+        {% if a.service %}Service : {{ a.service }}{% endif %}{% if a.service and a.lieu %} · {% endif %}{% if a.lieu %}Lieu : {{ a.lieu }}{% endif %}
+      </div>
+    {% endif %}
+    <div class="mb-3">
+      {% if en_liste %}{{ a.contenu|truncatewords:35|linebreaksbr }}{% else %}{{ a.contenu|linebreaks }}{% endif %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <form method="post" action="{% url 'annonce_aimer' a.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="retour" value="{{ request.get_full_path }}#annonce-{{ a.pk }}">
+        <button class="btn btn-sm {% if a.aime %}btn-dark{% else %}btn-outline-dark{% endif %}">
+          {% if a.aime %}Je n'aime plus{% else %}J'aime{% endif %} · {{ a.nb_likes }}
+        </button>
+      </form>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-partage
+              data-id="{{ a.pk }}" data-lien="{% url 'annonce_detail' a.pk %}"
+              data-url="{% url 'annonce_partager' a.pk %}" data-csrf="{{ csrf_token }}">
+        Copier le lien · <span id="partages-{{ a.pk }}">{{ a.nb_partages }}</span>
+      </button>
+      {% if a.gerable %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'annonce_modifier' a.pk %}">Modifier</a>
+        <form method="post" action="{% url 'annonce_epingler' a.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="retour" value="{{ request.get_full_path }}#annonce-{{ a.pk }}">
+          <button class="btn btn-sm btn-outline-secondary">{% if a.epinglee %}Désépingler{% else %}Épingler{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'annonce_archiver' a.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="retour" value="{% url 'annonces' %}">
+          <button class="btn btn-sm btn-outline-secondary">{% if a.archivee %}Remettre en ligne{% else %}Archiver{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>

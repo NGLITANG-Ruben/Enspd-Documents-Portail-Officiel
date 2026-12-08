@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titre %}Annonces{% endblock %}
+{% block largeur %}900px{% endblock %}
+{% block contenu %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">{% if archives %}Annonces archivées{% else %}Annonces{% endif %}</h1>
+    {% if peut_publier %}
+      <a class="btn btn-dark" href="{% url 'annonce_creer' %}">Nouvelle annonce</a>
+    {% endif %}
+  </div>
+
+  <div class="d-flex gap-2 flex-wrap mb-3 small align-items-center">
+    <a class="btn btn-sm {% if not categorie %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+       href="?{% if archives %}archives=1{% endif %}">Toutes</a>
+    {% for valeur, libelle in categories %}
+      <a class="btn btn-sm {% if categorie == valeur %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+         href="?categorie={{ valeur }}{% if archives %}&archives=1{% endif %}">{{ libelle }}</a>
+    {% endfor %}
+    <span class="ms-auto">
+      {% if archives %}
+        <a href="{% url 'annonces' %}">Voir les annonces en cours</a>
+      {% else %}
+        <a href="?archives=1">Voir les archives</a>
+      {% endif %}
+    </span>
+  </div>
+
+  {% for a in annonces %}
+    {% include "annonces/_carte.html" with en_liste=True %}
+  {% empty %}
+    <p class="text-secondary">Aucune annonce pour le moment.</p>
+  {% endfor %}
+
+  {% if page.has_other_pages %}
+    <nav class="d-flex justify-content-between align-items-center small">
+      <span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+      <span class="d-flex gap-3">
+        {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Précédente</a>{% endif %}
+        {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Suivante</a>{% endif %}
+      </span>
+    </nav>
+  {% endif %}
+  {% include "annonces/_partage.html" %}
+{% endblock %}
