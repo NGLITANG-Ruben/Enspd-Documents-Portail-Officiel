@@ -481,3 +481,41 @@ class ArchivageEtEpinglageTests(TestCase):
         self.assertNotContains(self.client.get(reverse("annonces")), self.archiver)
         self.client.force_login(utilisateur("19C078"))
         self.assertNotContains(self.client.get(reverse("annonces")), self.archiver)
+
+
+class MenuTests(TestCase):
+    def test_lien_du_menu_selon_le_compte(self):
+        self.client.force_login(utilisateur("19C078"))
+        self.assertContains(self.client.get(reverse("espace")), 'href="/annonces/"')
+        self.client.force_login(utilisateur("21B112", valide=False))
+        self.assertNotContains(self.client.get(reverse("espace")), 'href="/annonces/"')
+
+
+class BandeauTests(TestCase):
+    def setUp(self):
+        self.client.force_login(utilisateur("19C078"))
+        self.url = reverse("mes_demandes")
+
+    def test_pas_de_bandeau_sans_annonce(self):
+        self.assertNotContains(self.client.get(self.url), "data-bandeau-annonce")
+
+    def test_le_bandeau_montre_l_annonce_epinglee_avant_la_plus_recente(self):
+        vieille = annonce(titre="Annonce épinglée", epinglee=True)
+        Annonce.objects.filter(pk=vieille.pk).update(
+            date_publication=timezone.now() - timedelta(days=3)
+        )
+        annonce(titre="Annonce récente")
+        reponse = self.client.get(self.url)
+        self.assertContains(reponse, "data-bandeau-annonce")
+        self.assertContains(reponse, "Annonce épinglée")
+        self.assertNotContains(reponse, "Annonce récente")
+
+    def test_une_annonce_archivee_n_est_jamais_dans_le_bandeau(self):
+        annonce(titre="Rangée", archivee=True)
+        self.assertNotContains(self.client.get(self.url), "data-bandeau-annonce")
+
+    def test_lien_vers_l_annonce(self):
+        a = annonce(titre="Lien")
+        self.assertContains(
+            self.client.get(self.url), reverse("annonce_detail", args=[a.pk])
+        )

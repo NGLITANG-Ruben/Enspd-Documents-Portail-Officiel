@@ -40,6 +40,9 @@ flowchart LR
   X --> X2["Gérer le catalogue des documents"]
   X --> X3["Importer les listes de référence"]
   X --> X4["Accéder aux fonctions de tous les rôles"]
+
+  S --> S5["Publier les annonces de retrait et de signature"]
+  T --> T4["Publier les annonces de retrait et de signature"]
 ```
 
 Liens logiques :
@@ -273,6 +276,16 @@ sequenceDiagram
 | Dossier de mise en stage | Sur demande | Stages |
 
 Pièces demandées : quitus et reçus de paiement (copie certifiée par l'ENSPD) pour tous les documents, et lettre adressée au directeur si le document est introuvable ou si la demande est spéciale. Formats PDF, JPG et PNG, 5 Mo maximum par fichier.
+
+
+## Annonces
+
+- Quatre catégories : annonce officielle, retrait et signature, stages, résultats de concours.
+- Publication selon le rôle : scolarité (retrait et signature), stages (stages, retrait et signature), affaires académiques (officielle, concours), super admin (toutes). Un agent gère les annonces de ses catégories, y compris celles d'un collègue.
+- Lecture réservée aux comptes validés. Les annonces sont épinglables et archivables ; une annonce archivée n'est plus épinglée, mais reste consultable.
+- Un seul « J'aime » par utilisateur et par annonce, retirable. Le compteur de partages mesure les copies de lien, une fois par session et par annonce.
+- Le bandeau du tableau de bord de l'étudiant affiche l'annonce épinglée, sinon la plus récente.
+- Pas de commentaires (évolution future).
 
 ## 8. Hors périmètre (évolutions futures)
 

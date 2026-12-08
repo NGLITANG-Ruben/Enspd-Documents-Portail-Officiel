@@ -11,7 +11,7 @@ from datetime import timedelta
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.utils import timezone
-
+from annonces.models import Annonce
 from comptes.decorateurs import etudiant_valide_requis
 from comptes.decorateurs import etudiant_valide_requis, role_requis
 from comptes.models import Utilisateur
@@ -34,8 +34,11 @@ from .services import TransitionInterdite, changer_statut, redeposer
 @etudiant_valide_requis
 def mes_demandes(request):
     demandes = Demande.objects.filter(etudiant=request.user).select_related("type_document")
-    return render(request, "demandes/liste.html", {"demandes": demandes})
-
+    return render(
+        request,
+        "demandes/liste.html",
+        {"demandes": demandes, "bandeau": Annonce.objects.actives().first()},
+    )
 
 @etudiant_valide_requis
 def nouvelle(request):
