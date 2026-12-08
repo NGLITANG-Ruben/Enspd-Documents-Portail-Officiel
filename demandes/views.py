@@ -15,7 +15,7 @@ from annonces.models import Annonce
 from comptes.decorateurs import etudiant_valide_requis
 from comptes.decorateurs import etudiant_valide_requis, role_requis
 from comptes.models import Utilisateur
-
+from comptes import limitation
 from .droits import demandes_visibles, peut_consulter
 from .models import DELAI_RELANCE_JOURS, STATUTS_ATTENTE_AGENT, Demande, PieceJointe, Statut
 
@@ -223,6 +223,12 @@ def action(request, pk):
             messages.success(request, f"Statut mis à jour : {Statut(cible).label}.")
     return redirect("demande_detail", pk=demande.pk)
 
+LIMITE_RETRAIT = {
+    "maximum": 10,
+    "fenetre": timedelta(minutes=10),
+    "blocage": timedelta(minutes=10),
+}
+
 
 @agent_requis
 def retrait(request):
@@ -230,6 +236,13 @@ def retrait(request):
     form = CodeRetraitForm(request.POST or None)
     demande = None
     if request.method == "POST" and form.is_valid():
+        cle = f"retrait:{request.user.pk}"
+        if limitation.est_bloque(cle):
+            messages.error(
+                request,
+                f"Trop de codes incorrects. Réessayez dans {limitation.minutes_restantes(cle)} minute(s).",
+            )
+            return render(request, "demandes/retrait.html", {"form": form, "demande": None})
         demande = (
             demandes_visibles(request.user)
             .select_related("type_document", "etudiant")
@@ -237,19 +250,24 @@ def retrait(request):
             .first()
         )
         if demande is None:
+            limitation.enregistrer_echec(cle, **LIMITE_RETRAIT)
             messages.error(
                 request, "Code inconnu, déjà utilisé ou demande d'un autre service."
             )
-        elif "confirmer" in request.POST:
-            try:
-                changer_statut(
-                    demande, Statut.RETIREE, request.user, "Retrait confirmé au guichet."
-                )
-            except TransitionInterdite as erreur:
-                messages.error(request, str(erreur))
-            else:
-                messages.success(request, f"Remise enregistrée pour {demande.numero_suivi}.")
-                return redirect("agent_liste")
+        else:
+            limitation.reinitialiser(cle)
+            if "confirmer" in request.POST:
+                try:
+                    changer_statut(
+                        demande, Statut.RETIREE, request.user, "Retrait confirmé au guichet."
+                    )
+                except TransitionInterdite as erreur:
+                    messages.error(request, str(erreur))
+                else:
+                    messages.success(
+                        request, f"Remise enregistrée pour {demande.numero_suivi}."
+                    )
+                    return redirect("agent_liste")
     return render(request, "demandes/retrait.html", {"form": form, "demande": demande})
 
 super_admin_requis = role_requis()  # le super admin passe toujours : aucun autre rôle n'est listé

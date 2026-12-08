@@ -91,7 +91,7 @@ class InscriptionForm(StyleBootstrapMixin, forms.ModelForm):
 
 
 class ConnexionForm(StyleBootstrapMixin, forms.Form):
-    identifiant = forms.CharField(label="Matricule ou nom d'utilisateur")
+    identifiant = forms.CharField(label="Matricule ou nom d'utilisateur", max_length=150)
     mot_de_passe = forms.CharField(label="Mot de passe", widget=forms.PasswordInput)
 
 

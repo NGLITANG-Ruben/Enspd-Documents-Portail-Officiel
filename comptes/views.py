@@ -3,13 +3,15 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from datetime import timedelta
 
-from . import otp
+from . import limitation, otp
 from .forms import CodeForm, ConnexionForm, InscriptionForm
 from .models import Utilisateur
 from .outils import normaliser_matricule
 
 from verification.services import verifier_inscription
+
 
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 
@@ -53,22 +55,38 @@ def _trouver_utilisateur(identifiant):
     return None
 
 
+LIMITE_CONNEXION = {
+    "maximum": 5,
+    "fenetre": timedelta(minutes=15),
+    "blocage": timedelta(minutes=15),
+}
+
+
+def _adresse_ip(request):
+    return request.META.get("REMOTE_ADDR", "inconnue")
+
+
 def connexion(request):
     if request.user.is_authenticated:
         return redirect("espace")
     form = ConnexionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        utilisateur = _trouver_utilisateur(form.cleaned_data["identifiant"].strip())
+        identifiant = form.cleaned_data["identifiant"].strip()
+        cle = f"connexion:{normaliser_matricule(identifiant)}:{_adresse_ip(request)}"
+        if limitation.est_bloque(cle):
+            messages.error(
+                request,
+                f"Trop de tentatives. Réessayez dans {limitation.minutes_restantes(cle)} minute(s).",
+            )
+            return render(request, "comptes/connexion.html", {"form": form})
+        utilisateur = _trouver_utilisateur(identifiant)
         mot_de_passe = form.cleaned_data["mot_de_passe"]
-        if (
-            utilisateur
-            and utilisateur.is_active
-            and utilisateur.check_password(mot_de_passe)
-        ):
+        if utilisateur and utilisateur.is_active and utilisateur.check_password(mot_de_passe):
+            limitation.reinitialiser(cle)
             return _demarrer_otp(request, utilisateur)
+        limitation.enregistrer_echec(cle, **LIMITE_CONNEXION)
         messages.error(request, "Identifiant ou mot de passe incorrect.")
     return render(request, "comptes/connexion.html", {"form": form})
-
 
 def saisie_code(request):
     utilisateur = _utilisateur_en_attente_de_code(request)
