@@ -1,8 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Utilisateur
-
+from .models import LimiteTentatives, Utilisateur
 
 @admin.register(Utilisateur)
 class UtilisateurAdmin(UserAdmin):
@@ -28,3 +27,9 @@ class UtilisateurAdmin(UserAdmin):
     list_display = ("username", "email", "matricule", "role", "statut_compte")
     list_filter = ("role", "statut_compte")
     search_fields = ("username", "email", "matricule", "last_name")
+
+
+@admin.register(LimiteTentatives)
+class LimiteTentativesAdmin(admin.ModelAdmin):
+    list_display = ("cle", "echecs", "debut_fenetre", "bloque_jusqu_a")
+    readonly_fields = ("cle",)

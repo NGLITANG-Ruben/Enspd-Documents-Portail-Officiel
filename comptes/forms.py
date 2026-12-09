@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-
+from demandes.validateurs import valider_piece
 from .models import Utilisateur
 from .outils import normaliser_matricule
 
@@ -59,12 +59,7 @@ class InscriptionForm(StyleBootstrapMixin, forms.ModelForm):
         return normaliser_matricule(self.cleaned_data["matricule"])
 
     def clean_preuve_inscription(self):
-        fichier = self.cleaned_data["preuve_inscription"]
-        if not fichier.name.lower().endswith(EXTENSIONS_AUTORISEES):
-            raise ValidationError("Formats acceptés : PDF, JPG ou PNG.")
-        if fichier.size > TAILLE_MAX:
-            raise ValidationError("Le fichier dépasse 5 Mo.")
-        return fichier
+        return valider_piece(self.cleaned_data["preuve_inscription"])
 
     def clean(self):
         donnees = super().clean()
@@ -91,7 +86,7 @@ class InscriptionForm(StyleBootstrapMixin, forms.ModelForm):
 
 
 class ConnexionForm(StyleBootstrapMixin, forms.Form):
-    identifiant = forms.CharField(label="Matricule ou nom d'utilisateur")
+    identifiant = forms.CharField(label="Matricule ou nom d'utilisateur", max_length=150)
     mot_de_passe = forms.CharField(label="Mot de passe", widget=forms.PasswordInput)
 
 

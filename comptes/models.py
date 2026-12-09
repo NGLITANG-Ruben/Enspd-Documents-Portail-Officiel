@@ -61,3 +61,15 @@ class CodeOTP(models.Model):
 
     def __str__(self):
         return f"OTP de {self.utilisateur} ({self.date_creation:%d/%m/%Y %H:%M})"
+
+
+class LimiteTentatives(models.Model):
+    """Compteur d'échecs consécutifs avec blocage temporaire (connexion, code de retrait)."""
+
+    cle = models.CharField(max_length=64, unique=True)  # empreinte SHA-256, jamais en clair
+    echecs = models.PositiveSmallIntegerField(default=0)
+    debut_fenetre = models.DateTimeField()
+    bloque_jusqu_a = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.cle[:8]}… ({self.echecs} échec(s))"
