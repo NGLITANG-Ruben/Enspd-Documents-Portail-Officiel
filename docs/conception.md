@@ -294,6 +294,14 @@ Pièces demandées : quitus et reçus de paiement (copie certifiée par l'ENSPD)
 - La relance ne modifie ni le statut ni l'historique : la demande reste signalée « En retard » chez l'agent.
 - Le super admin dispose d'une page de statistiques : demandes par statut, par service et par document, demandes en retard, reçues sur 30 jours, comptes à valider et délai moyen jusqu'à la mise à disposition.
 
+## Sécurité
+
+- Connexion : 5 échecs en 15 minutes pour un même identifiant et une même adresse IP bloquent 15 minutes, même avec le bon mot de passe. Un identifiant inconnu est compté de la même façon et reçoit le même message. Code de retrait : 10 codes faux en 10 minutes bloquent l'agent 10 minutes. Les compteurs sont en base, avec des clés hachées.
+- Code OTP : 6 chiffres, valable 10 minutes, stocké haché, 5 essais, un renvoi par minute. Un nouveau code invalide l'ancien.
+- Fichiers déposés : formats PDF, JPG, PNG, 5 Mo maximum, contenu vérifié, nom de stockage aléatoire, dossier privé jamais servi directement, accès contrôlé à chaque téléchargement. La preuve d'inscription suit les mêmes règles que les pièces des demandes.
+- Production : variables d'environnement, refus de démarrer sans clé secrète ni hôtes autorisés, HTTPS forcé, cookies sécurisés, HSTS. Le contrôle officiel de déploiement de Django est exécuté par les tests. hôtes autorisés : serveur d'envoi d'e-mails (SMTP) déclaré
+- Pas de réinitialisation du mot de passe en libre-service : le super admin le réinitialise depuis l'administration (évolution future).
+
 ## 8. Hors périmètre (évolutions futures)
 
 - Commentaires sur les annonces, avec modération.
@@ -301,3 +309,5 @@ Pièces demandées : quitus et reçus de paiement (copie certifiée par l'ENSPD)
 - Paiement en ligne.
 - Documents PDF signés numériquement.
 - Lecture automatique de listes scannées par une IA.
+
+
