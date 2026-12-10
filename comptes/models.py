@@ -70,6 +70,10 @@ class LimiteTentatives(models.Model):
     echecs = models.PositiveSmallIntegerField(default=0)
     debut_fenetre = models.DateTimeField()
     bloque_jusqu_a = models.DateTimeField(null=True, blank=True)
+  
+    class Meta:
+        verbose_name = "limite de tentatives"
+        verbose_name_plural = "limites de tentatives"
 
     def __str__(self):
         return f"{self.cle[:8]}… ({self.echecs} échec(s))"

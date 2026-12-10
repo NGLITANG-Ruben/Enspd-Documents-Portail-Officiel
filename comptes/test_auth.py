@@ -30,7 +30,7 @@ def donnees(**extra):
         "last_name": "Nglitang",
         "first_name": "Ruben",
         "email": "Ruben@Test.local",
-        "matricule": "19c-078",
+        "matricule": "19g-00078",
         "niveau_promotion": "2019",
         "password1": MOT_DE_PASSE,
         "password2": MOT_DE_PASSE,
@@ -57,8 +57,8 @@ class InscriptionTests(TestCase):
     def test_inscription_valide(self):
         reponse = self.inscrire()
         self.assertRedirects(reponse, reverse("saisie_code"))
-        u = Utilisateur.objects.get(matricule="19C078")
-        self.assertEqual(u.username, "19C078")
+        u = Utilisateur.objects.get(matricule="19G00078")
+        self.assertEqual(u.username, "19G00078")
         self.assertEqual(u.email, "ruben@test.local")
         self.assertEqual(u.role, Utilisateur.Role.ETUDIANT)
         self.assertEqual(u.statut_compte, Utilisateur.StatutCompte.EN_ATTENTE)
@@ -81,14 +81,14 @@ class InscriptionTests(TestCase):
 
     def test_matricule_deja_utilise_meme_ecrit_autrement(self):
         self.inscrire()
-        reponse = self.inscrire(matricule="19C078", email="autre@test.local")
+        reponse = self.inscrire(matricule="19G00078", email="autre@test.local")
         self.assertEqual(reponse.status_code, 200)
         self.assertIn("matricule", reponse.context["form"].errors)
         self.assertEqual(Utilisateur.objects.count(), 1)
 
     def test_e_mail_deja_utilise(self):
         self.inscrire()
-        reponse = self.inscrire(matricule="20A045", email="RUBEN@test.local")
+        reponse = self.inscrire(matricule="20G00045", email="RUBEN@test.local")
         self.assertIn("email", reponse.context["form"].errors)
         self.assertEqual(Utilisateur.objects.count(), 1)
 
@@ -124,11 +124,18 @@ class InscriptionTests(TestCase):
 
     def test_un_utilisateur_connecte_est_renvoye_vers_son_espace(self):
         u = Utilisateur.objects.create_user(
-            username="20A045", email="b@test.local", password=MOT_DE_PASSE
+            username="20G00045", email="b@test.local", password=MOT_DE_PASSE
         )
         self.client.force_login(u)
         reponse = self.client.get(reverse("inscription"))
         self.assertRedirects(reponse, reverse("espace"), fetch_redirect_response=False)
+
+    def test_matricule_au_mauvais_format_refuse(self):
+        for matricule in ("19C078", "19G0078", "19G000780", "19A00078", "19G00000", "XXG00078"):
+            with self.subTest(matricule=matricule):
+                reponse = self.inscrire(matricule=matricule)
+                self.assertIn("matricule", reponse.context["form"].errors)
+        self.assertEqual(Utilisateur.objects.count(), 0)
 
 
 @override_settings(MEDIA_ROOT=MEDIA_TEST)
@@ -137,7 +144,7 @@ class CodeTests(TestCase):
         self.client.post(
             reverse("inscription"), {**donnees(), "preuve_inscription": preuve()}
         )
-        self.u = Utilisateur.objects.get(matricule="19C078")
+        self.u = Utilisateur.objects.get(matricule="19G00078")
         self.url = reverse("saisie_code")
 
     def connecte(self):
@@ -174,7 +181,7 @@ class CodeTests(TestCase):
         self.client.post(self.url, {"code": code})
         self.client.post(reverse("deconnexion"))
         self.client.post(
-            reverse("connexion"), {"identifiant": "19C078", "mot_de_passe": MOT_DE_PASSE}
+            reverse("connexion"), {"identifiant": "19G00078", "mot_de_passe": MOT_DE_PASSE}
         )
         reponse = self.client.post(self.url, {"code": code})
         self.assertContains(reponse, "Code incorrect.")
@@ -224,17 +231,17 @@ class ValidationAutomatiqueTests(TestCase):
 
     def test_compte_valide_automatiquement_si_la_liste_correspond(self):
         ReferenceEtudiant.objects.create(
-            nom_affiche="NGLITANG Ruben", matricule="19C078", promotion="2019", source="Test"
+            nom_affiche="NGLITANG Ruben", matricule="19G00078", promotion="2019", source="Test"
         )
         reponse = self.inscrire_et_verifier()
-        u = Utilisateur.objects.get(matricule="19C078")
+        u = Utilisateur.objects.get(matricule="19G00078")
         self.assertEqual(u.statut_compte, Utilisateur.StatutCompte.VALIDE)
         self.assertEqual(u.methode_validation, Utilisateur.MethodeValidation.AUTOMATIQUE)
         self.assertContains(reponse, "validé automatiquement")
 
     def test_compte_laisse_a_l_agent_si_la_liste_ne_correspond_pas(self):
         reponse = self.inscrire_et_verifier()
-        u = Utilisateur.objects.get(matricule="19C078")
+        u = Utilisateur.objects.get(matricule="19G00078")
         self.assertEqual(u.statut_compte, Utilisateur.StatutCompte.EN_ATTENTE)
         self.assertContains(reponse, "contrôlé par un agent")
 
@@ -242,15 +249,15 @@ class ValidationAutomatiqueTests(TestCase):
 class ConnexionTests(TestCase):
     def setUp(self):
         self.u = Utilisateur.objects.create_user(
-            username="19C078", email="a@test.local", password=MOT_DE_PASSE,
-            matricule="19C078", first_name="Ruben", last_name="Nglitang",
+            username="19G00078", email="a@test.local", password=MOT_DE_PASSE,
+            matricule="19G00078", first_name="Ruben", last_name="Nglitang",
         )
         self.url = reverse("connexion")
 
     def connecte(self):
         return "_auth_user_id" in self.client.session
 
-    def essayer(self, identifiant="19C078", mot_de_passe=MOT_DE_PASSE):
+    def essayer(self, identifiant="19G00078", mot_de_passe=MOT_DE_PASSE):
         return self.client.post(
             self.url, {"identifiant": identifiant, "mot_de_passe": mot_de_passe}
         )
@@ -268,7 +275,7 @@ class ConnexionTests(TestCase):
         self.assertTrue(self.connecte())
 
     def test_le_matricule_est_tolerant_a_la_saisie(self):
-        self.assertRedirects(self.essayer("19c-078"), reverse("saisie_code"))
+        self.assertRedirects(self.essayer("19g-00078"), reverse("saisie_code"))
 
     def test_mauvais_mot_de_passe_et_identifiant_inconnu_ont_le_meme_message(self):
         message = "Identifiant ou mot de passe incorrect."
