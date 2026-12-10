@@ -93,6 +93,7 @@ class ReglagesDeProductionTests(SimpleTestCase):
             "DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
             "DJANGO_ALLOWED_HOSTS": "portail.exemple.org",
             "DJANGO_EMAIL_HOST": "smtp.exemple.org",
+            "DJANGO_EMAIL_HOST": "smtp.exemple.org",
             **extra,
         }
 
@@ -117,6 +118,13 @@ class ReglagesDeProductionTests(SimpleTestCase):
     def test_le_developpement_fonctionne_sans_aucune_variable(self):
         resultat = self.lancer()
         self.assertEqual(resultat.returncode, 0, resultat.stdout + resultat.stderr)
+
+    def test_la_production_exige_un_serveur_de_messagerie(self):
+        env = self.production()
+        del env["DJANGO_EMAIL_HOST"]
+        resultat = self.lancer(**env)
+        self.assertNotEqual(resultat.returncode, 0)
+        self.assertIn("DJANGO_EMAIL_HOST", resultat.stderr)
 
     def test_la_production_exige_un_serveur_de_messagerie(self):
         env = self.production()

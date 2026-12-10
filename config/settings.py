@@ -143,16 +143,9 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-if DEBUG:
-    # Développement : les e-mails s'affichent dans le terminal.
-    MAILERS = {
-        "default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
-    }
-else:
-    # Production : serveur SMTP, identifiants fournis par l'environnement.
-    _hote_mail = os.environ.get("DJANGO_EMAIL_HOST", "")
-    if not _hote_mail:
-        raise ImproperlyConfigured("DJANGO_EMAIL_HOST doit être définie quand DEBUG est désactivé.")
+_hote_mail = os.environ.get("DJANGO_EMAIL_HOST", "")
+if _hote_mail:
+    # Envoi réel par SMTP : production, ou démonstration en local.
     MAILERS = {
         "default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
@@ -165,6 +158,13 @@ else:
             },
         },
     }
+elif DEBUG:
+    # Développement : les e-mails s'affichent dans le terminal.
+    MAILERS = {
+        "default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
+    }
+else:
+    raise ImproperlyConfigured("DJANGO_EMAIL_HOST doit être définie quand DEBUG est désactivé.")
 
 
 AUTH_USER_MODEL = "comptes.Utilisateur"
