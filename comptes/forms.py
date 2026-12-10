@@ -3,7 +3,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from demandes.validateurs import valider_piece
 from .models import Utilisateur
-from .outils import normaliser_matricule
+from .outils import EXEMPLE_MATRICULE, matricule_valide, normaliser_matricule
 
 EXTENSIONS_AUTORISEES = (".pdf", ".jpg", ".jpeg", ".png")
 TAILLE_MAX = 5 * 1024 * 1024  # 5 Mo
@@ -51,12 +51,21 @@ class InscriptionForm(StyleBootstrapMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         for nom in ("last_name", "first_name", "matricule", "niveau_promotion", "preuve_inscription"):
             self.fields[nom].required = True
+        self.fields["matricule"].widget.attrs["placeholder"] = f"Exemple : {EXEMPLE_MATRICULE}"
+
 
     def clean_email(self):
         return self.cleaned_data["email"].strip().lower()
 
+     
     def clean_matricule(self):
-        return normaliser_matricule(self.cleaned_data["matricule"])
+        matricule = normaliser_matricule(self.cleaned_data["matricule"])
+        if not matricule_valide(matricule):
+            raise ValidationError(
+                "Le matricule comporte 8 caractères : l'année d'entrée sur 2 chiffres, "
+                f"la lettre G, puis 5 chiffres (exemple : {EXEMPLE_MATRICULE})."
+            )
+        return matricule
 
     def clean_preuve_inscription(self):
         return valider_piece(self.cleaned_data["preuve_inscription"])

@@ -302,6 +302,14 @@ Pièces demandées : quitus et reçus de paiement (copie certifiée par l'ENSPD)
 - Production : variables d'environnement, refus de démarrer sans clé secrète ni hôtes autorisés, HTTPS forcé, cookies sécurisés, HSTS. Le contrôle officiel de déploiement de Django est exécuté par les tests. hôtes autorisés : serveur d'envoi d'e-mails (SMTP) déclaré
 - Pas de réinitialisation du mot de passe en libre-service : le super admin le réinitialise depuis l'administration (évolution future).
 
+## Matricule
+
+Un matricule ENSPD comporte 8 caractères : l'année d'entrée sur 2 chiffres, la lettre G, puis un numéro de 00001 à 99999 (exemple : 22G00500). Il est normalisé (majuscules, sans espaces ni séparateurs) puis contrôlé à l'inscription.
+
+## Identité visuelle et démonstration
+
+Le logo de l'ENSPD s'affiche en arrière-plan flouté sur toutes les pages, y compris l'administration. La commande `charger_demo`, réservée au développement, charge des données fictives pour la démonstration et la recette.
+
 ## 8. Hors périmètre (évolutions futures)
 
 - Commentaires sur les annonces, avec modération.
