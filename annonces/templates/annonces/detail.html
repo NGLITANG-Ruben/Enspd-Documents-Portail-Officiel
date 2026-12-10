@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titre %}{{ a.titre }}{% endblock %}
+{% block contenu %}
+  {% include "annonces/_carte.html" with en_liste=False %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'annonces' %}">Retour aux annonces</a>
+  {% include "annonces/_partage.html" %}
+{% endblock %}

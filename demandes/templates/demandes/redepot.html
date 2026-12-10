@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle pièce{% endblock %}
+{% block contenu %}
+  <h1 class="h4 mb-1">Déposer une nouvelle pièce</h1>
+  <p class="text-secondary small">Demande {{ demande.numero_suivi }} · {{ demande.type_document.nom }}</p>
+  {% with dernier=demande.historique.last %}
+    {% if dernier.commentaire %}
+      <div class="alert alert-warning small">Précision de l'agent : {{ dernier.commentaire }}</div>
+    {% endif %}
+  {% endwith %}
+  <form method="post" enctype="multipart/form-data" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Envoyer</button>
+    <a class="btn btn-link" href="{% url 'demande_detail' demande.pk %}">Retour</a>
+  </form>
+{% endblock %}

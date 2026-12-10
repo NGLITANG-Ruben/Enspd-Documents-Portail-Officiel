@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+  <h1 class="h4 mb-3">{{ titre_page }}</h1>
+  <form method="post" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Publier</button>
+    <a class="btn btn-link" href="{% url 'annonces' %}">Annuler</a>
+  </form>
+{% endblock %}

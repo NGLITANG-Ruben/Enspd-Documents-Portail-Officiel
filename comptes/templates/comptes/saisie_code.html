@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h1 class="h4 mb-3">Vérification</h1>
+  <p class="text-secondary">Saisissez le code envoyé à <strong>{{ email }}</strong>. Il est valable 10 minutes.</p>
+  <form method="post" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Valider</button>
+  </form>
+  <form method="post" action="{% url 'renvoi_code' %}" class="mt-3">
+    {% csrf_token %}
+    <button class="btn btn-link p-0">Renvoyer un code</button>
+  </form>
+{% endblock %}

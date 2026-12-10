@@ -9,8 +9,12 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
+import os
+
+from django.core.exceptions import ImproperlyConfigured
 
 from pathlib import Path
+from django.contrib.messages import constants as messages
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +23,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#tg=c(1$6#21uf&tktuvpavw*z2l3sy*xm%$2t3%u8()jcn24o'
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Développement : clé d'essai sans valeur. Production : clé fournie par l'environnement.
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-cle-de-developpement-sans-valeur" if DEBUG else "",
+)
+if not SECRET_KEY:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY doit être définie quand DEBUG est désactivé.")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    hote.strip()
+    for hote in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if hote.strip()
+]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS doit être définie quand DEBUG est désactivé.")
 
 
 # Application definition
@@ -37,6 +51,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "comptes",
+    "verification",
+    "catalogue",
+    "demandes",
+    "annonces",
 ]
 
 MIDDLEWARE = [
@@ -54,7 +73,8 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],
+        #'DIRS': [],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -117,13 +137,73 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+_hote_mail = os.environ.get("DJANGO_EMAIL_HOST", "")
+if _hote_mail:
+    # Envoi réel par SMTP : production, ou démonstration en local.
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": _hote_mail,
+                "use_tls": True,
+                "username": os.environ.get("DJANGO_EMAIL_USER", ""),
+                "password": os.environ.get("DJANGO_EMAIL_PASSWORD", ""),
+                "timeout": 20,
+            },
+        },
+    }
+elif DEBUG:
+    # Développement : les e-mails s'affichent dans le terminal.
+    MAILERS = {
+        "default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
+    }
+else:
+    raise ImproperlyConfigured("DJANGO_EMAIL_HOST doit être définie quand DEBUG est désactivé.")
+
+
+AUTH_USER_MODEL = "comptes.Utilisateur"
+MEDIA_ROOT = BASE_DIR / "fichiers_prives"
+
+
+
+LOGIN_URL = "connexion"
+MESSAGE_TAGS = {messages.ERROR: "danger"}
+
+# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DJANGO_EMAIL_FROM", "ENSPD Documents <no-reply@enspd.local>"
+)
+OTP_CANAL = "email"
+
+
+import sys
+
+if "test" in sys.argv:
+    # Mots de passe hachés rapidement pendant les tests seulement.
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+SITE_URL = os.environ.get("DJANGO_SITE_URL", "http://127.0.0.1:8000")
+
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Nous ne demandons pas l'inscription du domaine à la liste « preload » des navigateurs.
+    SILENCED_SYSTEM_CHECKS = ["security.W021"]
+    CSRF_TRUSTED_ORIGINS = [
+        origine.strip()
+        for origine in os.environ.get("DJANGO_CSRF_ORIGINS", "").split(",")
+        if origine.strip()
+    ]
+    if os.environ.get("DJANGO_DERRIERE_PROXY") == "1":
+        # À activer seulement si un serveur frontal (proxy) gère le HTTPS et transmet l'en-tête.
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

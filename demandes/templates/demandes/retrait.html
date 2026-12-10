@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}Retrait au guichet{% endblock %}
+{% block contenu %}
+  <h1 class="h4 mb-1">Retrait au guichet</h1>
+  <p class="text-secondary small">
+    Saisissez le code présenté par l'étudiant, puis vérifiez sa pièce d'identité avant de confirmer la remise.
+  </p>
+  <form method="post" class="formulaire">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-dark">Rechercher</button>
+  </form>
+
+  {% if demande %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <div class="fw-medium">{{ demande.type_document.nom }}</div>
+        <div class="small text-secondary mb-2">
+          N° {{ demande.numero_suivi }} · {{ demande.get_periode_display }}, {{ demande.annee_academique }}
+        </div>
+        <div>Étudiant : <strong>{{ demande.etudiant.get_full_name|default:demande.etudiant.username }}</strong></div>
+        <div class="small mb-3">Matricule {{ demande.etudiant.matricule|default:"non renseigné" }}</div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="code" value="{{ form.cleaned_data.code }}">
+          <input type="hidden" name="confirmer" value="1">
+          <button class="btn btn-dark">Confirmer la remise du document</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

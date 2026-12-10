@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h1 class="h4">Bonjour {{ user.first_name|default:user.username }}</h1>
+  <p class="text-secondary">Rôle : {{ user.get_role_display }}</p>
+  {% if user.statut_compte == "en_attente" %}
+    <div class="alert alert-warning">
+      Votre compte est en attente de validation. Vous pourrez faire des demandes dès qu'il sera validé.
+    </div>
+  {% elif user.statut_compte == "refuse" %}
+    <div class="alert alert-danger">
+      Votre inscription n'a pas pu être validée. Rendez-vous au service de la scolarité avec votre justificatif.
+    </div>
+  {% elif user.statut_compte == "valide" %}
+    <div class="alert alert-success">Votre compte est validé.</div>
+  {% endif %}
+  {% if user.role == "etudiant" and user.statut_compte == "valide" %}
+    <a class="btn btn-dark" href="{% url 'nouvelle_demande' %}">Nouvelle demande</a>
+    <a class="btn btn-outline-secondary" href="{% url 'mes_demandes' %}">Mes demandes</a>
+  {% endif %}
+  {% if user.role == "agent_scolarite" or user.role == "super_admin" %}
+    <a class="btn btn-dark" href="{% url 'inscriptions_en_attente' %}">Inscriptions à valider</a>
+  {% endif %}
+  {% if user.role == "agent_scolarite" or user.role == "agent_stages" or user.role == "super_admin" %}
+    <a class="btn btn-dark" href="{% url 'agent_liste' %}">Demandes à traiter</a>
+    <a class="btn btn-outline-secondary" href="{% url 'agent_retrait' %}">Retrait au guichet</a>
+  {% endif %}
+  {% if user.role == "super_admin" %}
+    <a class="btn btn-outline-secondary" href="{% url 'statistiques' %}">Statistiques</a>
+  {% endif %}
+{% endblock %}

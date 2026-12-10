@@ -1,0 +1,25 @@
+<script>
+document.addEventListener("click", async (evenement) => {
+  const bouton = evenement.target.closest("[data-partage]");
+  if (!bouton) return;
+  const lien = new URL(bouton.dataset.lien, window.location.origin).href;
+  try {
+    await navigator.clipboard.writeText(lien);
+  } catch (erreur) {
+    window.prompt("Copiez ce lien :", lien);
+  }
+  try {
+    const reponse = await fetch(bouton.dataset.url, {
+      method: "POST",
+      headers: {"X-CSRFToken": bouton.dataset.csrf},
+      credentials: "same-origin",
+    });
+    if (reponse.ok) {
+      const donnees = await reponse.json();
+      document.getElementById("partages-" + bouton.dataset.id).textContent = donnees.nb_partages;
+    }
+  } catch (erreur) {
+    /* Le lien est copié ; le compteur se mettra à jour au prochain chargement. */
+  }
+});
+</script>
