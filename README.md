@@ -177,4 +177,7 @@ Decorator (accès par rôle).
 
 ## Auteur
 
-NGLITANG Ruben, ENSPD. Projet académique.
+NGLITANG Ruben,
+ATANGANA AYISSI NESTOR,
+DJON LEATICIA,
+ENSPD. Projet académique.
