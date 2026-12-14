@@ -11,6 +11,47 @@ présente au guichet une fois le document prêt. Le document reste sur papier.
 
 Projet de session en gestion de projet.
 
+## Aperçu
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/01-accueil.png" alt="Page d'accueil" width="100%"><br><sub>Page d'accueil</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/02-inscription.png" alt="Inscription avec matricule et preuve" width="100%"><br><sub>Inscription avec matricule et preuve</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/03-connexion.png" alt="Connexion" width="100%"><br><sub>Connexion</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/04-code.png" alt="Code de vérification reçu par e-mail" width="100%"><br><sub>Code de vérification reçu par e-mail</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/05-espace-etudiant.png" alt="Espace étudiant, compte validé automatiquement" width="100%"><br><sub>Espace étudiant, compte validé automatiquement</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/06-catalogue.png" alt="Catalogue des documents" width="100%"><br><sub>Catalogue des documents</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/07-mes-demandes.png" alt="Mes demandes et bandeau d'annonce" width="100%"><br><sub>Mes demandes et bandeau d'annonce</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/08-nouvelle-demande.png" alt="Nouvelle demande avec pièces jointes" width="100%"><br><sub>Nouvelle demande avec pièces jointes</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/09-detail-demande.png" alt="Suivi d'une demande, historique et code de retrait" width="100%"><br><sub>Suivi d'une demande, historique et code de retrait</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/10-recepisse.png" alt="Récépissé PDF avec QR code" width="100%"><br><sub>Récépissé PDF avec QR code</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/11-agent-tableau.png" alt="Tableau de bord de l'agent" width="100%"><br><sub>Tableau de bord de l'agent</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/12-agent-traitement.png" alt="Traitement d'une demande par l'agent" width="100%"><br><sub>Traitement d'une demande par l'agent</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/13-agent-inscriptions.png" alt="Validation des inscriptions" width="100%"><br><sub>Validation des inscriptions</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/14-agent-retrait.png" alt="Retrait au guichet par code" width="100%"><br><sub>Retrait au guichet par code</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/15-annonces.png" alt="Annonces, J'aime et partage de lien" width="100%"><br><sub>Annonces, J'aime et partage de lien</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/16-statistiques.png" alt="Statistiques du super admin" width="100%"><br><sub>Statistiques du super admin</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/captures/17-administration.png" alt="Administration" width="100%"><br><sub>Administration</sub></td>
+<td width="50%" valign="top"><img src="docs/captures/18-tests.png" alt="Tests automatiques : tout est vert" width="100%"><br><sub>Tests automatiques : tout est vert</sub></td>
+</tr>
+</table>
+
 ## Fonctionnalités
 
 **Étudiants et anciens étudiants**
@@ -73,15 +114,16 @@ tourne `runserver`.
 python manage.py charger_demo
 ```
 Charge des comptes, des demandes dans tous les états, des annonces et une liste de référence,
-tous fictifs. Mot de passe de chaque compte : `Demo-ENSPD-2026!`.
+tous fictifs. Les matricules de démonstration (`..G9xxxx`) ne peuvent pas correspondre à un vrai
+étudiant. Mot de passe de chaque compte : `Demo-ENSPD-2026!`.
 
 | Rôle | Identifiant |
 |---|---|
 | Agent scolarité | `agent_scolarite` |
 | Agent stages | `agent_stages` |
 | Agent affaires académiques | `agent_affaires` |
-| Étudiant (demandes variées) | `22G00500`, `23G01234`, `24G00042` |
-| Étudiant en attente de validation | `21G00777` |
+| Étudiant (demandes variées) | `22G90001`, `23G90002`, `24G90003` |
+| Étudiant en attente de validation | `21G90004` |
 
 Le super admin est le compte créé avec `createsuperuser`. Pour tout supprimer :
 `python manage.py charger_demo --effacer`. Cette commande refuse de s'exécuter hors développement.
@@ -165,6 +207,7 @@ Decorator (accès par rôle).
 
 - `docs/conception.md` : conception (cas d'utilisation, données, états, séquences, règles)
 - `docs/recette.md` : scénarios de recette à dérouler à la main
+- `docs/script-demonstration.md` : script de la vidéo de démonstration et plan des captures
 
 ## Limites connues
 
