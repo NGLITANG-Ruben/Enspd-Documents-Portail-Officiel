@@ -31,31 +31,31 @@ AGENTS = [
 
 # matricule, prénom, nom, promotion, statut du compte
 ETUDIANTS = [
-    ("22G00500", "Jean", "Mballa", "2022", Utilisateur.StatutCompte.VALIDE),
-    ("23G01234", "Marie", "Ngo", "2023", Utilisateur.StatutCompte.VALIDE),
-    ("24G00042", "Paul", "Tchoua", "2024", Utilisateur.StatutCompte.VALIDE),
-    ("21G00777", "Claire", "Etoundi", "2021", Utilisateur.StatutCompte.EN_ATTENTE),
+    ("22G90001", "Jean", "Mballa", "2022", Utilisateur.StatutCompte.VALIDE),
+    ("23G90002", "Marie", "Ngo", "2023", Utilisateur.StatutCompte.VALIDE),
+    ("24G90003", "Paul", "Tchoua", "2024", Utilisateur.StatutCompte.VALIDE),
+    ("21G90004", "Claire", "Etoundi", "2021", Utilisateur.StatutCompte.EN_ATTENTE),
 ]
 
 # nom affiché, matricule, promotion, filière
 REFERENCES = [
-    ("MBALLA Jean", "22G00500", "2022", "Génie civil"),
-    ("NGO Marie", "23G01234", "2023", "Génie électrique"),
-    ("TCHOUA Paul", "24G00042", "2024", "Génie informatique"),
-    ("ETOUNDI Marie-Claire", "21G00777", "2021", "Génie civil"),
-    ("KAMGA Alice", "20G00310", "2020", "Génie des procédés"),
-    ("NGLITANG Ruben", "19G00078", "2019", "Génie informatique"),
+    ("MBALLA Jean", "22G90001", "2022", "Génie civil"),
+    ("NGO Marie", "23G90002", "2023", "Génie électrique"),
+    ("TCHOUA Paul", "24G90003", "2024", "Génie informatique"),
+    ("ETOUNDI Marie-Claire", "21G90004", "2021", "Génie civil"),
+    ("KAMGA Alice", "20G90005", "2020", "Génie des procédés"),
+    ("OWONA Sandrine", "19G90006", "2019", "Génie informatique"),
 ]
 
 # matricule, document, année, période, statut final, ancienneté en jours
 DEMANDES = [
-    ("22G00500", "Relevé de notes", COURANTE, Periode.SEMESTRE_1, S.PRETE_A_RETIRER, 3),
-    ("22G00500", "Certificat de scolarité", COURANTE, Periode.ANNEE, S.EN_VERIFICATION, 3),
-    ("23G01234", "Lettre de recommandation", COURANTE, Periode.SUR_DEMANDE, S.SOUMISE, 10),
-    ("23G01234", "Relevé de notes", PRECEDENTE, Periode.SEMESTRE_2, S.PIECES_A_CORRIGER, 6),
-    ("24G00042", "Certificat de scolarité", PRECEDENTE, Periode.ANNEE, S.EN_ATTENTE_SIGNATURE, 5),
-    ("24G00042", "Dossier de mise en stage", COURANTE, Periode.SUR_DEMANDE, S.SOUMISE, 1),
-    ("24G00042", "Relevé de notes", PRECEDENTE, Periode.SEMESTRE_1, S.RETIREE, 40),
+    ("22G90001", "Relevé de notes", COURANTE, Periode.SEMESTRE_1, S.PRETE_A_RETIRER, 3),
+    ("22G90001", "Certificat de scolarité", COURANTE, Periode.ANNEE, S.EN_VERIFICATION, 3),
+    ("23G90002", "Lettre de recommandation", COURANTE, Periode.SUR_DEMANDE, S.SOUMISE, 10),
+    ("23G90002", "Relevé de notes", PRECEDENTE, Periode.SEMESTRE_2, S.PIECES_A_CORRIGER, 6),
+    ("24G90003", "Certificat de scolarité", PRECEDENTE, Periode.ANNEE, S.EN_ATTENTE_SIGNATURE, 5),
+    ("24G90003", "Dossier de mise en stage", COURANTE, Periode.SUR_DEMANDE, S.SOUMISE, 1),
+    ("24G90003", "Relevé de notes", PRECEDENTE, Periode.SEMESTRE_1, S.RETIREE, 40),
 ]
 
 PARCOURS = {

@@ -17,8 +17,8 @@ python manage.py runserver
 - **Les e-mails s'affichent dans le terminal** où tourne `runserver` : c'est là qu'on lit les
   codes de connexion à 6 chiffres.
 - Mot de passe de tous les comptes de démonstration : `Demo-ENSPD-2026!`
-- Comptes : `agent_scolarite`, `agent_stages`, `agent_affaires`, étudiants `22G00500` (Jean Mballa),
-  `23G01234` (Marie Ngo), `24G00042` (Paul Tchoua), `21G00777` (Claire Etoundi, en attente de
+- Comptes : `agent_scolarite`, `agent_stages`, `agent_affaires`, étudiants `22G90001` (Jean Mballa),
+  `23G90002` (Marie Ngo), `24G90003` (Paul Tchoua), `21G90004` (Claire Etoundi, en attente de
   validation). Super admin : le compte créé avec `createsuperuser`.
 - Se connecter : identifiant et mot de passe, puis le code lu dans le terminal.
 - Avoir sous la main deux petits fichiers : un vrai PDF (ou une image JPG/PNG) et un fichier
@@ -33,7 +33,7 @@ Cocher chaque scénario une fois le résultat attendu constaté. En cas d'écart
 
 ### S1 · Inscription avec validation automatique
 1. Page d'accueil, bouton « Inscription ».
-2. Nom `Nglitang`, prénom `Ruben`, votre adresse e-mail, matricule `19g-00078`, promotion `2019`,
+2. Nom `Owona`, prénom `Sandrine`, votre adresse e-mail, matricule `19g-90006`, promotion `2019`,
    preuve : le PDF, mot de passe de 8 caractères ou plus (non banal), confirmé.
 3. « Créer mon compte », lire le code dans le terminal, le saisir, « Valider ».
 
@@ -43,7 +43,7 @@ vert « Votre compte est validé », boutons « Nouvelle demande » et « Mes de
 - [ ] Conforme
 
 ### S2 · Inscription contrôlée par un agent
-1. Nouvelle inscription : nom `Inconnu`, prénom `Test`, matricule `20G00999` (absent des listes),
+1. Nouvelle inscription : nom `Inconnu`, prénom `Test`, matricule `20G90099` (absent des listes),
    promotion `2020`, autre adresse e-mail, preuve : le PDF.
 2. Saisir le code.
 
@@ -59,7 +59,7 @@ Sur la page d'inscription, tenter successivement : matricule `19C078`, puis `19G
 deux mots de passe différents ; un matricule ou une adresse déjà utilisés.
 
 **Attendu** : chaque tentative est refusée avec un message clair près du champ concerné (le
-matricule affiche l'exemple `22G00500`) et aucun compte n'est créé.
+matricule affiche l'exemple `22G90001`) et aucun compte n'est créé.
 
 - [ ] Conforme
 
@@ -68,7 +68,7 @@ matricule affiche l'exemple `22G00500`) et aucun compte n'est créé.
 2. Deux dossiers : Claire Etoundi (matricule connu, « Nom proche mais pas identique », environ
    82 %) et celui de S2 (« Matricule introuvable »).
 3. « Voir la preuve » ouvre le PDF. Valider Claire, refuser le compte de S2.
-4. Se connecter avec `21G00777`, puis avec le compte refusé.
+4. Se connecter avec `21G90004`, puis avec le compte refusé.
 
 **Attendu** : Claire accède à « Nouvelle demande ». Le compte refusé voit « Votre inscription n'a
 pas pu être validée ».
@@ -76,7 +76,7 @@ pas pu être validée ».
 - [ ] Conforme
 
 ### S5 · Code de connexion et erreurs
-1. Se connecter avec `22G00500` : saisir un mauvais code.
+1. Se connecter avec `22G90001` : saisir un mauvais code.
 2. Recommencer jusqu'à 5 mauvais codes, puis saisir le bon.
 3. Cliquer « Renvoyer un code », immédiatement puis après une minute.
 
@@ -87,7 +87,7 @@ minute un nouveau code arrive dans le terminal et l'ancien ne fonctionne plus.
 - [ ] Conforme
 
 ### S6 · Blocage après échecs de mot de passe
-1. Page « Connexion » : 5 fois le matricule `23G01234` avec un mauvais mot de passe.
+1. Page « Connexion » : 5 fois le matricule `23G90002` avec un mauvais mot de passe.
 2. Une sixième fois avec le **bon** mot de passe.
 
 **Attendu** : le message « Identifiant ou mot de passe incorrect. » est le même quel que soit le
@@ -125,7 +125,7 @@ des stages ; étape 4, uniquement « Retrait et signature » ; étape 5, retour 
 - [ ] Conforme
 
 ### S9 · Faire une demande et obtenir le récépissé
-1. Étudiant `22G00500`, « Nouvelle demande » : « Relevé de notes », année `2026-2027`, semestre 2,
+1. Étudiant `22G90001`, « Nouvelle demande » : « Relevé de notes », année `2026-2027`, semestre 2,
    un motif, quitus : le PDF. « Envoyer la demande ».
 2. Sur la page de la demande, « Télécharger le récépissé (PDF) ».
 3. Essayer ensuite : sans quitus ; le même document, la même année et le même semestre ; sans
@@ -151,7 +151,7 @@ charge, le bouton d'annulation a disparu.
 1. Agent `agent_scolarite`, « Demandes à traiter », ouvrir la demande de S10.
 2. « Prendre en charge », ouvrir le quitus, « Valider les pièces ».
 3. Lieu `Porte 12`, « Document signé : mettre à disposition ».
-4. Se connecter en étudiant `22G00500` et ouvrir la demande.
+4. Se connecter en étudiant `22G90001` et ouvrir la demande.
 
 **Attendu** : un e-mail à chaque étape dans le terminal ; statut « Prête à retirer » ; l'étudiant
 voit le lieu et un **code de retrait de 8 caractères** ; l'agent ne voit jamais ce code.

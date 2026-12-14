@@ -53,7 +53,7 @@ class ChargerDemoTests(TestCase):
 
     def test_le_mot_de_passe_de_demonstration_fonctionne(self):
         self.lancer()
-        for identifiant in ("agent_scolarite", "agent_stages", "22G00500"):
+        for identifiant in ("agent_scolarite", "agent_stages", "22G90001"):
             with self.subTest(compte=identifiant):
                 self.assertTrue(
                     Utilisateur.objects.get(username=identifiant).check_password(MOT_DE_PASSE_DEMO)
@@ -70,7 +70,7 @@ class ChargerDemoTests(TestCase):
             },
         )
         self.assertEqual(Demande.objects.en_retard().count(), 1)
-        en_attente = Utilisateur.objects.get(username="21G00777")
+        en_attente = Utilisateur.objects.get(username="21G90004")
         self.assertEqual(en_attente.statut_compte, Utilisateur.StatutCompte.EN_ATTENTE)
         self.assertTrue(en_attente.email_verifie)
 
@@ -105,7 +105,7 @@ class ChargerDemoTests(TestCase):
     def test_les_agents_voient_leurs_demandes(self):
         self.lancer()
         scolarite = Demande.objects.get(
-            etudiant__username="22G00500", statut=Statut.PRETE_A_RETIRER
+            etudiant__username="22G90001", statut=Statut.PRETE_A_RETIRER
         )
         stages = Demande.objects.get(statut=Statut.SOUMISE, type_document__nom="Lettre de recommandation")
         self.client.force_login(Utilisateur.objects.get(username="agent_scolarite"))
